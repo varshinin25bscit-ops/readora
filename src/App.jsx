@@ -14,6 +14,8 @@ import {
   LogOut,
   Moon,
   NotebookPen,
+  Plus,
+  Shield,
   Sparkles,
   Sun,
   Trophy,
@@ -31,9 +33,35 @@ import {
 } from './utils/auth';
 
 const STORAGE_KEY = 'readora_progress_v1';
+const PASSAGES_STORAGE_KEY = 'readora_passages_v1';
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('readora_theme') || 'light');
+  const [passages, setPassages] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PASSAGES_STORAGE_KEY));
+      return Array.isArray(saved) && saved.length > 0 ? saved : PASSAGES;
+    } catch {
+      return PASSAGES;
+    }
+  });
+  const [editingPassageId, setEditingPassageId] = useState(null);
+  const [adminForm, setAdminForm] = useState({
+    title: '',
+    category: 'Science',
+    topic: '',
+    level: 'Intermediate',
+    readTime: '4 min read',
+    summary: '',
+    paragraphsText: '',
+    question: '',
+    opt0: '',
+    opt1: '',
+    opt2: '',
+    opt3: '',
+    correctIndex: 0,
+    explanation: '',
+  });
   const [user, setUser] = useState(() => getCurrentUser());
   const [authModal, setAuthModal] = useState(null); // 'login' | 'register' | null
   const [profileOpen, setProfileOpen] = useState(false);
@@ -91,6 +119,117 @@ export default function App() {
     localStorage.setItem(storageKey, JSON.stringify(progress));
   }, [progress, storageKey]);
 
+  useEffect(() => {
+    localStorage.setItem(PASSAGES_STORAGE_KEY, JSON.stringify(passages));
+  }, [passages]);
+
+  const resetAdminForm = () => {
+    setEditingPassageId(null);
+    setAdminForm({
+      title: '',
+      category: 'Science',
+      topic: '',
+      level: 'Intermediate',
+      readTime: '4 min read',
+      summary: '',
+      paragraphsText: '',
+      question: '',
+      opt0: '',
+      opt1: '',
+      opt2: '',
+      opt3: '',
+      correctIndex: 0,
+      explanation: '',
+    });
+  };
+
+  const handleAdminSave = (e) => {
+    e.preventDefault();
+    const paragraphs = adminForm.paragraphsText
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!adminForm.title.trim() || paragraphs.length === 0) return;
+
+    const newQuestion = {
+      question: adminForm.question.trim() || 'What is the main idea of this passage?',
+      options: [
+        adminForm.opt0.trim() || 'Option A',
+        adminForm.opt1.trim() || 'Option B',
+        adminForm.opt2.trim() || 'Option C',
+        adminForm.opt3.trim() || 'Option D',
+      ],
+      correctIndex: Number(adminForm.correctIndex) || 0,
+      explanation: adminForm.explanation.trim() || 'Review the passage for details.',
+    };
+
+    if (editingPassageId) {
+      setPassages((prev) =>
+        prev.map((p) =>
+          p.id === editingPassageId
+            ? {
+                ...p,
+                title: adminForm.title.trim(),
+                category: adminForm.category.trim() || 'General',
+                topic: adminForm.topic.trim() || 'General',
+                level: adminForm.level,
+                readTime: adminForm.readTime.trim() || '3 min read',
+                summary: adminForm.summary.trim(),
+                paragraphs,
+                questions: [newQuestion, ...(p.questions || []).slice(1)],
+              }
+            : p
+        )
+      );
+    } else {
+      const created = {
+        id: `custom-${Date.now()}`,
+        title: adminForm.title.trim(),
+        category: adminForm.category.trim() || 'General',
+        topic: adminForm.topic.trim() || 'General',
+        level: adminForm.level,
+        readTime: adminForm.readTime.trim() || '3 min read',
+        accent: '#4f46e5',
+        summary: adminForm.summary.trim(),
+        paragraphs,
+        vocabulary: [],
+        concepts: [],
+        trueFalse: [],
+        fillBlanks: [],
+        questions: [newQuestion],
+      };
+      setPassages((prev) => [created, ...prev]);
+    }
+    resetAdminForm();
+  };
+
+  const handleAdminEdit = (p) => {
+    const q = p.questions?.[0] || {};
+    setEditingPassageId(p.id);
+    setAdminForm({
+      title: p.title || '',
+      category: p.category || 'Science',
+      topic: p.topic || '',
+      level: p.level || 'Intermediate',
+      readTime: p.readTime || '4 min read',
+      summary: p.summary || '',
+      paragraphsText: (p.paragraphs || []).join('\n\n'),
+      question: q.question || '',
+      opt0: q.options?.[0] || '',
+      opt1: q.options?.[1] || '',
+      opt2: q.options?.[2] || '',
+      opt3: q.options?.[3] || '',
+      correctIndex: q.correctIndex ?? 0,
+      explanation: q.explanation || '',
+    });
+  };
+
+  const handleAdminDelete = (id) => {
+    setPassages((prev) => prev.filter((p) => p.id !== id));
+    if (editingPassageId === id) resetAdminForm();
+    if (selectedId === id) setSelectedId(null);
+  };
+
   const openAuthModal = (mode) => {
     setAuthError('');
     setAuthForm({ name: '', email: '', password: '', readingGoal: 'Intermediate' });
@@ -140,8 +279,8 @@ export default function App() {
     setProfileSaved(true);
   };
 
-  const categories = ['All', ...new Set(PASSAGES.map((p) => p.category))];
-  const topics = ['All', ...new Set(PASSAGES.map((p) => p.topic))];
+  const categories = ['All', ...new Set(passages.map((p) => p.category))];
+  const topics = ['All', ...new Set(passages.map((p) => p.topic))];
   const levels = ['All', 'Beginner', 'Intermediate', 'Advanced'];
   const hasActiveFilters =
     category !== 'All' || topicFilter !== 'All' || levelFilter !== 'All' || savedOnly || searchQuery.trim() !== '';
@@ -156,7 +295,7 @@ export default function App() {
 
   const filteredPassages = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return PASSAGES.filter((p) => {
+    return passages.filter((p) => {
       const matchCat = category === 'All' || p.category === category;
       const matchTopic = topicFilter === 'All' || p.topic === topicFilter;
       const matchLevel = levelFilter === 'All' || p.level === levelFilter;
@@ -167,12 +306,12 @@ export default function App() {
         p.topic.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         p.summary.toLowerCase().includes(q) ||
-        p.vocabulary.some((v) => v.word.toLowerCase().includes(q));
+        (p.vocabulary || []).some((v) => v.word.toLowerCase().includes(q));
       return matchCat && matchTopic && matchLevel && matchSaved && matchQuery;
     });
-  }, [category, topicFilter, levelFilter, savedOnly, searchQuery, progress.saved]);
+  }, [passages, category, topicFilter, levelFilter, savedOnly, searchQuery, progress.saved]);
 
-  const activePassage = PASSAGES.find((p) => p.id === selectedId) || null;
+  const activePassage = passages.find((p) => p.id === selectedId) || null;
   const completedCount = Object.keys(progress.completed).length;
 
   const todayKey = new Date().toISOString().slice(0, 10);
@@ -388,6 +527,17 @@ export default function App() {
             >
               <LayoutDashboard size={16} /> Dashboard
             </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setSelectedId(null);
+                setView('admin');
+              }}
+              title="Administrator Dashboard"
+            >
+              <Shield size={16} /> Admin
+            </button>
             <span className="stat-pill" title="Total Experience Points">
               <Sparkles size={15} color="#4f46e5" />
               {progress.xp} XP
@@ -568,6 +718,199 @@ export default function App() {
                 </button>
               </div>
             </section>
+          </>
+        ) : !activePassage && view === 'admin' ? (
+          <>
+            <section className="hero">
+              <div>
+                <h1>Administrator Content Dashboard</h1>
+                <p>
+                  Create, update, delete, and organize reading cards, passages, categories, and
+                  quiz questions.
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => {
+                    setPassages(PASSAGES);
+                    resetAdminForm();
+                  }}
+                >
+                  Reset Default Library
+                </button>
+                <button type="button" className="btn-primary" onClick={() => setView('library')}>
+                  View Library
+                </button>
+              </div>
+            </section>
+
+            <div className="dash-grid">
+              <div className="dash-panel">
+                <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Plus size={18} /> {editingPassageId ? 'Edit Reading Card' : 'Create New Reading Card'}
+                </h2>
+                <form onSubmit={handleAdminSave}>
+                  <div className="form-group">
+                    <label className="form-label">Title</label>
+                    <input
+                      className="form-input"
+                      required
+                      placeholder="e.g., The Science of Sleep"
+                      value={adminForm.title}
+                      onChange={(e) => setAdminForm({ ...adminForm, title: e.target.value })}
+                    />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                    <div className="form-group">
+                      <label className="form-label">Category</label>
+                      <input
+                        className="form-input"
+                        required
+                        placeholder="Science, History..."
+                        value={adminForm.category}
+                        onChange={(e) => setAdminForm({ ...adminForm, category: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Topic</label>
+                      <input
+                        className="form-input"
+                        placeholder="e.g., Neuroscience"
+                        value={adminForm.topic}
+                        onChange={(e) => setAdminForm({ ...adminForm, topic: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+                    <div className="form-group">
+                      <label className="form-label">Difficulty Level</label>
+                      <select
+                        className="form-input"
+                        value={adminForm.level}
+                        onChange={(e) => setAdminForm({ ...adminForm, level: e.target.value })}
+                      >
+                        <option value="Beginner">Beginner</option>
+                        <option value="Intermediate">Intermediate</option>
+                        <option value="Advanced">Advanced</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Read Time</label>
+                      <input
+                        className="form-input"
+                        value={adminForm.readTime}
+                        onChange={(e) => setAdminForm({ ...adminForm, readTime: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Summary</label>
+                    <input
+                      className="form-input"
+                      placeholder="Brief description of the passage..."
+                      value={adminForm.summary}
+                      onChange={(e) => setAdminForm({ ...adminForm, summary: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Passage Paragraphs (one per line)</label>
+                    <textarea
+                      className="form-input"
+                      rows={4}
+                      required
+                      placeholder="Write passage paragraphs..."
+                      value={adminForm.paragraphsText}
+                      onChange={(e) => setAdminForm({ ...adminForm, paragraphsText: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Quiz Question</label>
+                    <input
+                      className="form-input"
+                      placeholder="Comprehension question..."
+                      value={adminForm.question}
+                      onChange={(e) => setAdminForm({ ...adminForm, question: e.target.value })}
+                    />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                    <input className="form-input" placeholder="Option A" value={adminForm.opt0} onChange={(e) => setAdminForm({ ...adminForm, opt0: e.target.value })} />
+                    <input className="form-input" placeholder="Option B" value={adminForm.opt1} onChange={(e) => setAdminForm({ ...adminForm, opt1: e.target.value })} />
+                    <input className="form-input" placeholder="Option C" value={adminForm.opt2} onChange={(e) => setAdminForm({ ...adminForm, opt2: e.target.value })} />
+                    <input className="form-input" placeholder="Option D" value={adminForm.opt3} onChange={(e) => setAdminForm({ ...adminForm, opt3: e.target.value })} />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: '0.65rem', marginBottom: '0.9rem' }}>
+                    <select
+                      className="form-input"
+                      value={adminForm.correctIndex}
+                      onChange={(e) => setAdminForm({ ...adminForm, correctIndex: Number(e.target.value) })}
+                    >
+                      <option value={0}>Correct: A</option>
+                      <option value={1}>Correct: B</option>
+                      <option value={2}>Correct: C</option>
+                      <option value={3}>Correct: D</option>
+                    </select>
+                    <input
+                      className="form-input"
+                      placeholder="Answer explanation..."
+                      value={adminForm.explanation}
+                      onChange={(e) => setAdminForm({ ...adminForm, explanation: e.target.value })}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.6rem' }}>
+                    <button type="submit" className="btn-primary" style={{ flex: 1 }}>
+                      {editingPassageId ? 'Update Card' : 'Create Card'}
+                    </button>
+                    {editingPassageId && (
+                      <button type="button" className="btn-secondary" onClick={resetAdminForm}>
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </div>
+
+              <div className="dash-panel">
+                <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>
+                  Manage Reading Cards ({passages.length})
+                </h2>
+                {passages.map((p) => (
+                  <div
+                    key={p.id}
+                    style={{
+                      padding: '0.85rem',
+                      borderRadius: 12,
+                      border: '1px solid var(--border)',
+                      background: 'var(--surface-muted)',
+                      marginBottom: '0.75rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <div>
+                        <strong>{p.title}</strong>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                          {p.category} · {p.topic} · {p.level}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: '0.4rem' }}>
+                        <button type="button" className="btn-secondary" onClick={() => handleAdminEdit(p)}>
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          style={{ color: 'var(--danger)' }}
+                          onClick={() => handleAdminDelete(p.id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </>
         ) : !activePassage && view === 'dashboard' ? (
           <>
