@@ -348,5 +348,56 @@ export const PASSAGES = [
           'Unlike a simile (which uses "like" or "as"), a metaphor directly states that one thing is another.'
       }
     ]
+  },
+  {
+    id: 'urban-heat-islands',
+    title: 'Cooling the Concrete Jungle',
+    category: 'Science',
+    topic: 'Environmental Science',
+    level: 'Intermediate',
+    readTime: '4 min read',
+    accent: '#10b981',
+    summary:
+      'Learn why cities run several degrees warmer than nearby countryside—and how urban forests and reflective roofs cool them down.',
+    paragraphs: [
+      'On a sunny summer afternoon, a dense city center can be three to five degrees Celsius warmer than surrounding rural areas. Scientists call this phenomenon the urban heat island effect. Dark asphalt roads, concrete sidewalks, and brick buildings absorb solar radiation throughout the day and release it slowly after sunset.',
+      'In contrast, rural landscapes are covered with vegetation and moist soil. Plants cool the air naturally through evapotranspiration, releasing water vapor that absorbs heat as it evaporates. When cities replace trees with pavement, they lose this built-in air conditioning.',
+      'Urban planners are now reversing the trend using green infrastructure. Planting street trees, installing rooftop gardens, and coating roads with reflective materials can measurably lower neighborhood temperatures and reduce peak electricity demand for air conditioning.'
+    ],
+    vocabulary: [
+      {
+        word: 'evapotranspiration',
+        pos: 'noun',
+        definition: 'The process by which water is transferred from the land to the atmosphere by evaporation from soil and transpiration from plants.',
+        example: 'Plants cool the air naturally through evapotranspiration.'
+      },
+      {
+        word: 'infrastructure',
+        pos: 'noun',
+        definition: 'The basic physical systems and structures needed for the operation of a society or city.',
+        example: 'Urban planners are now reversing the trend using green infrastructure.'
+      }
+    ],
+    concepts: [
+      {
+        title: 'Thermal Mass & Albedo',
+        explanation: 'Dark, dense materials (low albedo) absorb more sunlight and store heat longer than light-colored or vegetated surfaces.',
+        realWorldExample: 'Cities like Los Angeles have coated miles of asphalt with light-gray reflective sealant, dropping street surface temperatures by over 5°C.'
+      }
+    ],
+    questions: [
+      {
+        question: 'What primarily causes the urban heat island effect?',
+        options: [
+          'Dark pavement and buildings absorbing and slowly releasing solar heat.',
+          'Rural areas having more wind turbines than cities.',
+          'Trees trapping warm air near the ground.',
+          'Lakes and rivers heating up faster than concrete.'
+        ],
+        correctIndex: 0,
+        explanation:
+          'Dark asphalt, concrete, and buildings absorb solar radiation during the day and release it slowly, raising urban temperatures.'
+      }
+    ]
   }
 ];
