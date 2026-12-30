@@ -51,6 +51,8 @@ export default function App() {
   const [activeVocabWord, setActiveVocabWord] = useState(null);
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
+  const [quizScore, setQuizScore] = useState(0);
+  const [quizFinished, setQuizFinished] = useState(false);
   const [progress, setProgress] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { xp: 0, completed: {}, notes: {} };
@@ -161,6 +163,8 @@ export default function App() {
     setSelectedId(id);
     setQuizIndex(0);
     setSelectedOption(null);
+    setQuizScore(0);
+    setQuizFinished(false);
     setActiveTab('quiz');
     setActiveVocabWord(null);
   };
@@ -180,6 +184,7 @@ export default function App() {
     const currentQ = activePassage.questions[quizIndex];
     const isCorrect = optionIdx === currentQ.correctIndex;
     if (isCorrect) {
+      setQuizScore((s) => s + 1);
       setProgress((prev) => ({
         ...prev,
         xp: prev.xp + 25,
@@ -198,8 +203,7 @@ export default function App() {
         xp: prev.completed[activePassage.id] ? prev.xp : prev.xp + 50,
         completed: { ...prev.completed, [activePassage.id]: true },
       }));
-      setQuizIndex(0);
-      setSelectedOption(null);
+      setQuizFinished(true);
     }
   };
 
@@ -837,52 +841,89 @@ export default function App() {
                 </div>
 
                 {activeTab === 'quiz' && (
-                  <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
-                      <span>
-                        Question {quizIndex + 1} of {activePassage.questions.length}
-                      </span>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <Trophy size={14} color="#f59e0b" /> +25 XP
-                      </span>
+                  quizFinished ? (
+                    <div style={{ textAlign: 'center', padding: '1rem 0.5rem' }}>
+                      <Trophy size={36} color="#f59e0b" style={{ marginBottom: '0.5rem' }} />
+                      <h3 style={{ marginBottom: '0.35rem' }}>Quiz Complete!</h3>
+                      <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: '1rem' }}>
+                        You scored <strong>{quizScore} / {activePassage.questions.length}</strong> on this passage.
+                      </p>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        style={{ width: '100%' }}
+                        onClick={() => {
+                          setQuizIndex(0);
+                          setSelectedOption(null);
+                          setQuizScore(0);
+                          setQuizFinished(false);
+                        }}
+                      >
+                        Retake Quiz
+                      </button>
                     </div>
-
-                    <h3 style={{ fontSize: '1.02rem', marginBottom: '0.9rem' }}>
-                      {activePassage.questions[quizIndex].question}
-                    </h3>
-
-                    {activePassage.questions[quizIndex].options.map((opt, idx) => {
-                      const isSelected = selectedOption === idx;
-                      const isCorrect = idx === activePassage.questions[quizIndex].correctIndex;
-                      let stateClass = '';
-                      if (selectedOption !== null) {
-                        if (isCorrect) stateClass = 'correct';
-                        else if (isSelected) stateClass = 'wrong';
-                      }
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          disabled={selectedOption !== null}
-                          className={`quiz-option ${stateClass}`}
-                          onClick={() => handleAnswer(idx)}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-
-                    {selectedOption !== null && (
-                      <div style={{ marginTop: '0.85rem', padding: '0.85rem', borderRadius: 10, background: 'var(--surface-muted)', fontSize: '0.88rem' }}>
-                        <p style={{ marginBottom: '0.75rem' }}>
-                          {activePassage.questions[quizIndex].explanation}
-                        </p>
-                        <button type="button" className="btn-primary" style={{ width: '100%' }} onClick={handleNextQuestion}>
-                          {quizIndex + 1 < activePassage.questions.length ? 'Next Question' : 'Complete Passage (+50 XP)'}
-                        </button>
+                  ) : (
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
+                        <span>
+                          Question {quizIndex + 1} of {activePassage.questions.length}
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <Trophy size={14} color="#f59e0b" /> +25 XP
+                        </span>
                       </div>
-                    )}
-                  </div>
+
+                      <h3 style={{ fontSize: '1.02rem', marginBottom: '0.9rem' }}>
+                        {activePassage.questions[quizIndex].question}
+                      </h3>
+
+                      {activePassage.questions[quizIndex].options.map((opt, idx) => {
+                        const isSelected = selectedOption === idx;
+                        const isCorrect = idx === activePassage.questions[quizIndex].correctIndex;
+                        let stateClass = '';
+                        if (selectedOption !== null) {
+                          if (isCorrect) stateClass = 'correct';
+                          else if (isSelected) stateClass = 'wrong';
+                        }
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            disabled={selectedOption !== null}
+                            className={`quiz-option ${stateClass}`}
+                            onClick={() => handleAnswer(idx)}
+                          >
+                            {opt}
+                          </button>
+                        );
+                      })}
+
+                      {selectedOption !== null && (
+                        <div style={{ marginTop: '0.85rem', padding: '0.85rem', borderRadius: 10, background: 'var(--surface-muted)', fontSize: '0.88rem' }}>
+                          <div
+                            style={{
+                              fontWeight: 700,
+                              marginBottom: '0.35rem',
+                              color:
+                                selectedOption === activePassage.questions[quizIndex].correctIndex
+                                  ? 'var(--success)'
+                                  : 'var(--danger)',
+                            }}
+                          >
+                            {selectedOption === activePassage.questions[quizIndex].correctIndex
+                              ? 'Correct! (+25 XP)'
+                              : 'Not quite — here is why:'}
+                          </div>
+                          <p style={{ marginBottom: '0.75rem' }}>
+                            {activePassage.questions[quizIndex].explanation}
+                          </p>
+                          <button type="button" className="btn-primary" style={{ width: '100%' }} onClick={handleNextQuestion}>
+                            {quizIndex + 1 < activePassage.questions.length ? 'Next Question' : 'Finish Quiz (+50 XP)'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )
                 )}
 
                 {activeTab === 'concepts' && (
