@@ -53,8 +53,10 @@ export default function App() {
   const [selectedOption, setSelectedOption] = useState(null);
   const [quizScore, setQuizScore] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
-  const [quizMode, setQuizMode] = useState('mcq'); // 'mcq' | 'tf'
+  const [quizMode, setQuizMode] = useState('mcq'); // 'mcq' | 'tf' | 'fill'
   const [tfAnswers, setTfAnswers] = useState({});
+  const [fillInputs, setFillInputs] = useState({});
+  const [fillChecked, setFillChecked] = useState({});
   const [progress, setProgress] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { xp: 0, completed: {}, notes: {} };
@@ -169,6 +171,8 @@ export default function App() {
     setQuizFinished(false);
     setQuizMode('mcq');
     setTfAnswers({});
+    setFillInputs({});
+    setFillChecked({});
     setActiveTab('quiz');
     setActiveVocabWord(null);
   };
@@ -863,9 +867,67 @@ export default function App() {
                       >
                         True / False
                       </button>
+                      <button
+                        type="button"
+                        className={`filter-chip ${quizMode === 'fill' ? 'active' : ''}`}
+                        style={{ flex: 1, padding: '0.35rem 0.5rem', fontSize: '0.8rem' }}
+                        onClick={() => setQuizMode('fill')}
+                      >
+                        Fill Blank
+                      </button>
                     </div>
 
-                    {quizMode === 'tf' ? (
+                    {quizMode === 'fill' ? (
+                      <div>
+                        {(activePassage.fillBlanks || []).map((item, idx) => {
+                          const val = fillInputs[idx] || '';
+                          const checked = Boolean(fillChecked[idx]);
+                          const isCorrect = val.trim().toLowerCase() === item.answer.toLowerCase();
+                          return (
+                            <div key={idx} className="vocab-card" style={{ marginBottom: '0.85rem' }}>
+                              <p style={{ fontSize: '0.9rem', fontWeight: 600, marginBottom: '0.35rem' }}>
+                                {idx + 1}. {item.sentence}
+                              </p>
+                              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.55rem' }}>
+                                Hint: {item.hint}
+                              </p>
+                              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                <input
+                                  type="text"
+                                  className="form-input"
+                                  placeholder="Type missing word..."
+                                  disabled={checked}
+                                  value={val}
+                                  onChange={(e) =>
+                                    setFillInputs((prev) => ({ ...prev, [idx]: e.target.value }))
+                                  }
+                                />
+                                <button
+                                  type="button"
+                                  className="btn-primary"
+                                  disabled={checked || !val.trim()}
+                                  onClick={() => {
+                                    setFillChecked((prev) => ({ ...prev, [idx]: true }));
+                                    if (val.trim().toLowerCase() === item.answer.toLowerCase()) {
+                                      setProgress((prev) => ({ ...prev, xp: prev.xp + 20 }));
+                                    }
+                                  }}
+                                >
+                                  Check
+                                </button>
+                              </div>
+                              {checked && (
+                                <p style={{ fontSize: '0.82rem', marginTop: '0.55rem', color: isCorrect ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>
+                                  {isCorrect
+                                    ? 'Correct! (+20 XP)'
+                                    : `Incorrect — expected "${item.answer}"`}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : quizMode === 'tf' ? (
                       <div>
                         {(activePassage.trueFalse || []).map((item, idx) => {
                           const userAns = tfAnswers[idx];

@@ -73,6 +73,18 @@ export const PASSAGES = [
         explanation: 'Unlike incandescent bulbs, bioluminescence converts nearly 100% of its energy into cool visible light.'
       }
     ],
+    fillBlanks: [
+      {
+        sentence: 'An enzyme called luciferase _____ the oxidation of luciferin.',
+        answer: 'catalyzes',
+        hint: 'Verb meaning "causes or accelerates a chemical reaction".'
+      },
+      {
+        sentence: 'Counter-illumination erases the squid’s _____ from predators looking upward.',
+        answer: 'silhouette',
+        hint: 'Noun meaning "dark shape or outline".'
+      }
+    ],
     questions: [
       {
         question: 'Why is bioluminescent light most often blue or green in marine organisms?',
@@ -180,6 +192,13 @@ export const PASSAGES = [
         explanation: 'Forcing yourself to retrieve an idea signals to the brain that it is worth reinforcing.'
       }
     ],
+    fillBlanks: [
+      {
+        sentence: 'The hippocampus weaves scattered fragments into a _____ narrative.',
+        answer: 'coherent',
+        hint: 'Adjective meaning "logical and unified".'
+      }
+    ],
     questions: [
       {
         question: 'According to modern neuroscience, how does human memory actually work?',
@@ -281,6 +300,13 @@ export const PASSAGES = [
         explanation: 'Technologies such as papermaking and the magnetic compass reached Europe through this network.'
       }
     ],
+    fillBlanks: [
+      {
+        sentence: 'Goods passed through a _____ system of local traders.',
+        answer: 'relay',
+        hint: 'Noun meaning "a system where something is passed from one group to the next".'
+      }
+    ],
     questions: [
       {
         question: 'What was the Silk Road actually like?',
@@ -364,6 +390,13 @@ export const PASSAGES = [
         explanation: 'They are specialized for problems like molecular simulation and optimization, not everyday computing.'
       }
     ],
+    fillBlanks: [
+      {
+        sentence: 'Thanks to _____, a qubit can represent 0 and 1 simultaneously.',
+        answer: 'superposition',
+        hint: 'Quantum principle of existing in multiple states at once.'
+      }
+    ],
     questions: [
       {
         question: 'How does a qubit differ from a classical bit?',
@@ -432,6 +465,13 @@ export const PASSAGES = [
         statement: 'Metaphors help readers remember abstract ideas longer than literal explanations.',
         answer: true,
         explanation: 'Concrete imagery invites the reader’s imagination to fill in shared qualities.'
+      }
+    ],
+    fillBlanks: [
+      {
+        sentence: 'A metaphor turns an _____ feeling into a vivid image.',
+        answer: 'abstract',
+        hint: 'Adjective meaning "existing in thought rather than concrete form".'
       }
     ],
     questions: [
@@ -503,6 +543,13 @@ export const PASSAGES = [
         statement: 'Dark asphalt reflects more sunlight than green rooftops.',
         answer: false,
         explanation: 'Dark asphalt absorbs solar radiation and releases it slowly, heating the city.'
+      }
+    ],
+    fillBlanks: [
+      {
+        sentence: 'Urban planners are cooling cities using green _____.',
+        answer: 'infrastructure',
+        hint: 'Noun meaning "basic physical systems and structures".'
       }
     ],
     questions: [
