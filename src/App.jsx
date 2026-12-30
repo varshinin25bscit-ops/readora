@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
+  Brain,
   CheckCircle2,
   Flame,
+  Headphones,
   Moon,
+  NotebookPen,
   Sparkles,
   Sun,
   Trophy,
@@ -16,6 +20,7 @@ const STORAGE_KEY = 'readora_progress_v1';
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('readora_theme') || 'light');
+  const [view, setView] = useState('landing');
   const [selectedId, setSelectedId] = useState(null);
   const [category, setCategory] = useState('All');
   const [fontSize, setFontSize] = useState(18);
@@ -129,7 +134,14 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-inner">
-          <button type="button" className="brand" onClick={() => setSelectedId(null)}>
+          <button
+            type="button"
+            className="brand"
+            onClick={() => {
+              setSelectedId(null);
+              setView('landing');
+            }}
+          >
             <span className="brand-badge">
               <BookOpen size={20} />
             </span>
@@ -158,7 +170,150 @@ export default function App() {
       </header>
 
       <main className="main-content">
-        {!activePassage ? (
+        {!activePassage && view === 'landing' ? (
+          <>
+            <section className="landing-hero">
+              <div>
+                <span className="landing-eyebrow">
+                  <Sparkles size={14} /> Interactive Reading &amp; Comprehension
+                </span>
+                <h1 className="landing-title">
+                  Turn Every Reading Session into Lasting Mastery.
+                </h1>
+                <p className="landing-subtitle">
+                  Readora pairs curated, engaging passages with instant contextual vocabulary,
+                  active-recall quizzes, and personal study notes—built for deeper understanding.
+                </p>
+                <div className="landing-cta-row">
+                  <button
+                    type="button"
+                    className="btn-primary btn-lg"
+                    onClick={() => setView('library')}
+                  >
+                    Get Started <ArrowRight size={18} />
+                  </button>
+                  <a href="#features" className="btn-secondary btn-lg" style={{ textDecoration: 'none' }}>
+                    Explore Features
+                  </a>
+                </div>
+              </div>
+
+              <div className="hero-preview-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                  <span className="badge">Science · Intermediate</span>
+                  <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>4 min read</span>
+                </div>
+                <h3 style={{ fontSize: '1.25rem', marginBottom: '0.6rem' }}>
+                  The Living Light of the Abyss
+                </h3>
+                <p className="reading-prose" style={{ fontSize: '0.96rem', color: 'var(--text-muted)', marginBottom: '1.1rem' }}>
+                  Below two hundred meters, sunlight fades into a{' '}
+                  <span className="vocab-highlight">perpetual</span> twilight, and roughly
+                  three-quarters of marine creatures produce their own light...
+                </p>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '0.85rem', borderTop: '1px solid var(--border)', fontSize: '0.85rem', fontWeight: 600 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--success)' }}>
+                    <CheckCircle2 size={16} /> +75 XP per passage
+                  </span>
+                  <span style={{ color: 'var(--primary)' }}>3 Comprehension Questions</span>
+                </div>
+              </div>
+            </section>
+
+            <section id="overview" className="landing-section">
+              <div className="section-header">
+                <h2>How Readora Works</h2>
+                <p>
+                  A simple, science-backed workflow designed to replace passive skimming with
+                  active comprehension.
+                </p>
+              </div>
+              <div className="overview-grid">
+                <div className="overview-step">
+                  <div className="step-num">1</div>
+                  <h3 style={{ marginBottom: '0.4rem' }}>Read with Focus</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+                    Choose a curated passage, customize your font size and theme, or listen with
+                    built-in text-to-speech.
+                  </p>
+                </div>
+                <div className="overview-step">
+                  <div className="step-num">2</div>
+                  <h3 style={{ marginBottom: '0.4rem' }}>Tap to Master Vocabulary</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+                    Click any highlighted term in the text to view its definition, part of speech,
+                    and real-world context.
+                  </p>
+                </div>
+                <div className="overview-step">
+                  <div className="step-num">3</div>
+                  <h3 style={{ marginBottom: '0.4rem' }}>Recall &amp; Earn XP</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+                    Test your understanding with instant-feedback quizzes and summarize key ideas
+                    in your personal notes.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section id="features" className="landing-section">
+              <div className="section-header">
+                <h2>Key Features</h2>
+                <p>Everything you need to read faster, understand deeper, and remember longer.</p>
+              </div>
+              <div className="features-grid">
+                <div className="feature-card">
+                  <div className="feature-icon">
+                    <Brain size={22} />
+                  </div>
+                  <h3 style={{ marginBottom: '0.4rem' }}>Active-Recall Quizzes</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+                    Immediate explanations for every answer reinforce comprehension and reward XP.
+                  </p>
+                </div>
+                <div className="feature-card">
+                  <div className="feature-icon">
+                    <BookOpen size={22} />
+                  </div>
+                  <h3 style={{ marginBottom: '0.4rem' }}>Contextual Vocabulary</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+                    Interactive inline word highlights let you learn new terms without leaving the
+                    passage.
+                  </p>
+                </div>
+                <div className="feature-card">
+                  <div className="feature-icon">
+                    <Headphones size={22} />
+                  </div>
+                  <h3 style={{ marginBottom: '0.4rem' }}>Audio &amp; Accessibility</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+                    Listen to passages aloud, adjust typography size, and switch between Light and
+                    Dark modes.
+                  </p>
+                </div>
+                <div className="feature-card">
+                  <div className="feature-icon">
+                    <NotebookPen size={22} />
+                  </div>
+                  <h3 style={{ marginBottom: '0.4rem' }}>Personal Study Notes</h3>
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem' }}>
+                    Jot down summaries and key takeaways for every passage, saved automatically.
+                  </p>
+                </div>
+              </div>
+
+              <div style={{ textAlign: 'center', marginTop: '2.5rem' }}>
+                <button
+                  type="button"
+                  className="btn-primary btn-lg"
+                  onClick={() => setView('library')}
+                >
+                  Get Started Now <ArrowRight size={18} />
+                </button>
+              </div>
+            </section>
+          </>
+        ) : !activePassage ? (
           <>
             <section className="hero">
               <div>
