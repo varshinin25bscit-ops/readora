@@ -2,11 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
+  Bookmark,
   BookOpen,
   Brain,
   CheckCircle2,
   Flame,
   Headphones,
+  LayoutDashboard,
   LogIn,
   LogOut,
   Moon,
@@ -63,9 +66,10 @@ export default function App() {
 
   useEffect(() => {
     try {
-      setProgress(JSON.parse(localStorage.getItem(storageKey)) || { xp: 0, completed: {}, notes: {} });
+      const parsed = JSON.parse(localStorage.getItem(storageKey));
+      setProgress(parsed || { xp: 0, completed: {}, notes: {}, saved: {}, activities: [] });
     } catch {
-      setProgress({ xp: 0, completed: {}, notes: {} });
+      setProgress({ xp: 0, completed: {}, notes: {}, saved: {}, activities: [] });
     }
   }, [storageKey]);
 
@@ -132,11 +136,30 @@ export default function App() {
   const completedCount = Object.keys(progress.completed).length;
 
   const openPassage = (id) => {
+    const p = PASSAGES.find((item) => item.id === id);
+    if (p) {
+      setProgress((prev) => ({
+        ...prev,
+        activities: [
+          { id: Date.now(), text: `Opened "${p.title}"`, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+          ...(prev.activities || []).slice(0, 7),
+        ],
+      }));
+    }
     setSelectedId(id);
     setQuizIndex(0);
     setSelectedOption(null);
     setActiveTab('quiz');
     setActiveVocabWord(null);
+  };
+
+  const toggleSavePassage = (id) => {
+    setProgress((prev) => {
+      const nextSaved = { ...(prev.saved || {}) };
+      if (nextSaved[id]) delete nextSaved[id];
+      else nextSaved[id] = true;
+      return { ...prev, saved: nextSaved };
+    });
   };
 
   const handleAnswer = (optionIdx) => {
@@ -226,6 +249,17 @@ export default function App() {
           </button>
 
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => {
+                setSelectedId(null);
+                setView('dashboard');
+              }}
+              title="Personalized Dashboard"
+            >
+              <LayoutDashboard size={16} /> Dashboard
+            </button>
             <span className="stat-pill" title="Total Experience Points">
               <Sparkles size={15} color="#4f46e5" />
               {progress.xp} XP
@@ -404,6 +438,169 @@ export default function App() {
               </div>
             </section>
           </>
+        ) : !activePassage && view === 'dashboard' ? (
+          <>
+            <section className="hero">
+              <div>
+                <h1>{user ? `${user.name}'s Learning Dashboard` : 'Your Learning Dashboard'}</h1>
+                <p>
+                  Track your reading activities, category mastery, saved cards, and recent
+                  achievements.
+                </p>
+              </div>
+              <button type="button" className="btn-primary" onClick={() => setView('library')}>
+                Browse Library <ArrowRight size={16} />
+              </button>
+            </section>
+
+            <div className="dash-stats-grid">
+              <div className="dash-stat-card">
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Total XP</span>
+                <div className="dash-stat-value">{progress.xp} XP</div>
+                <span style={{ fontSize: '0.8rem', color: 'var(--primary)' }}>Active Recall Rewards</span>
+              </div>
+              <div className="dash-stat-card">
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Passages Completed</span>
+                <div className="dash-stat-value">{completedCount}/{PASSAGES.length}</div>
+                <span style={{ fontSize: '0.8rem', color: 'var(--success)' }}>
+                  {Math.round((completedCount / PASSAGES.length) * 100)}% Library Mastery
+                </span>
+              </div>
+              <div className="dash-stat-card">
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Saved Cards</span>
+                <div className="dash-stat-value">{Object.keys(progress.saved || {}).length}</div>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Bookmarked Passages</span>
+              </div>
+              <div className="dash-stat-card">
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Study Notes</span>
+                <div className="dash-stat-value">
+                  {Object.values(progress.notes || {}).filter((n) => n && n.trim().length > 0).length}
+                </div>
+                <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Personal Summaries</span>
+              </div>
+            </div>
+
+            <div className="dash-grid">
+              <div>
+                <div className="dash-panel">
+                  <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Learning Progress by Category</h2>
+                  {categories
+                    .filter((c) => c !== 'All')
+                    .map((cat) => {
+                      const catPassages = PASSAGES.filter((p) => p.category === cat);
+                      const catDone = catPassages.filter((p) => progress.completed[p.id]).length;
+                      const pct = Math.round((catDone / catPassages.length) * 100);
+                      return (
+                        <div key={cat} style={{ marginBottom: '0.9rem' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', fontWeight: 600 }}>
+                            <span>{cat}</span>
+                            <span>{catDone}/{catPassages.length} ({pct}%)</span>
+                          </div>
+                          <div className="progress-track">
+                            <div className="progress-fill" style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+
+                <div className="dash-panel">
+                  <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Saved Cards</h2>
+                  {Object.keys(progress.saved || {}).length === 0 ? (
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                      No saved cards yet. Bookmark any passage in the Library to access it quickly here.
+                    </p>
+                  ) : (
+                    PASSAGES.filter((p) => progress.saved?.[p.id]).map((p) => (
+                      <div
+                        key={p.id}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '0.75rem',
+                          borderRadius: 10,
+                          border: '1px solid var(--border)',
+                          marginBottom: '0.6rem',
+                        }}
+                      >
+                        <div>
+                          <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{p.title}</div>
+                          <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                            {p.category} · {p.readTime}
+                          </div>
+                        </div>
+                        <button type="button" className="btn-secondary" onClick={() => openPassage(p.id)}>
+                          Read
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <div className="dash-panel">
+                  <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Recent Achievements</h2>
+                  {[
+                    {
+                      title: 'First Steps',
+                      desc: 'Earn your first 25 XP',
+                      unlocked: progress.xp >= 25,
+                    },
+                    {
+                      title: 'Deep Reader',
+                      desc: 'Complete at least 1 passage',
+                      unlocked: completedCount >= 1,
+                    },
+                    {
+                      title: 'Note Taker',
+                      desc: 'Write a personal study note',
+                      unlocked: Object.values(progress.notes || {}).some((n) => n && n.trim().length > 0),
+                    },
+                    {
+                      title: 'Library Master',
+                      desc: 'Complete all passages in Readora',
+                      unlocked: completedCount === PASSAGES.length,
+                    },
+                  ].map((ach) => (
+                    <div key={ach.title} className={`achievement-item ${ach.unlocked ? '' : 'locked'}`}>
+                      <Award size={22} color={ach.unlocked ? '#f59e0b' : 'var(--text-muted)'} />
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '0.92rem' }}>{ach.title}</div>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{ach.desc}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="dash-panel">
+                  <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Reading Activities</h2>
+                  {(progress.activities || []).length === 0 ? (
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                      Your recent reading sessions will appear here.
+                    </p>
+                  ) : (
+                    (progress.activities || []).map((act) => (
+                      <div
+                        key={act.id}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          fontSize: '0.86rem',
+                          padding: '0.5rem 0',
+                          borderBottom: '1px solid var(--border)',
+                        }}
+                      >
+                        <span>{act.text}</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{act.time}</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </div>
+          </>
         ) : !activePassage ? (
           <>
             <section className="hero">
@@ -458,13 +655,27 @@ export default function App() {
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem' }}>
-                      <button
-                        type="button"
-                        className="btn-primary"
-                        onClick={() => openPassage(passage.id)}
-                      >
-                        {isDone ? 'Review Passage' : 'Start Reading'}
-                      </button>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => openPassage(passage.id)}
+                        >
+                          {isDone ? 'Review Passage' : 'Start Reading'}
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          title={progress.saved?.[passage.id] ? 'Remove Saved Card' : 'Save Card'}
+                          onClick={() => toggleSavePassage(passage.id)}
+                        >
+                          <Bookmark
+                            size={16}
+                            fill={progress.saved?.[passage.id] ? 'var(--primary)' : 'none'}
+                            color={progress.saved?.[passage.id] ? 'var(--primary)' : 'currentColor'}
+                          />
+                        </button>
+                      </div>
                       {isDone && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--success)', fontSize: '0.85rem', fontWeight: 600 }}>
                           <CheckCircle2 size={16} /> Completed
