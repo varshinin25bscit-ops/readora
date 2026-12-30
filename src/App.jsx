@@ -53,6 +53,7 @@ export default function App() {
   const [selectedOption, setSelectedOption] = useState(null);
   const [quizScore, setQuizScore] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
+  const [shuffledQuestions, setShuffledQuestions] = useState([]);
   const [quizMode, setQuizMode] = useState('mcq'); // 'mcq' | 'tf' | 'fill'
   const [tfAnswers, setTfAnswers] = useState({});
   const [fillInputs, setFillInputs] = useState({});
@@ -153,9 +154,19 @@ export default function App() {
   const activePassage = PASSAGES.find((p) => p.id === selectedId) || null;
   const completedCount = Object.keys(progress.completed).length;
 
+  const shuffleList = (items) => {
+    const copy = [...items];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
   const openPassage = (id) => {
     const p = PASSAGES.find((item) => item.id === id);
     if (p) {
+      setShuffledQuestions(shuffleList(p.questions));
       setProgress((prev) => ({
         ...prev,
         activities: [
@@ -186,10 +197,12 @@ export default function App() {
     });
   };
 
+  const activeQuestions = shuffledQuestions.length > 0 ? shuffledQuestions : activePassage?.questions || [];
+
   const handleAnswer = (optionIdx) => {
     if (selectedOption !== null || !activePassage) return;
     setSelectedOption(optionIdx);
-    const currentQ = activePassage.questions[quizIndex];
+    const currentQ = activeQuestions[quizIndex];
     const isCorrect = optionIdx === currentQ.correctIndex;
     if (isCorrect) {
       setQuizScore((s) => s + 1);
@@ -202,7 +215,7 @@ export default function App() {
 
   const handleNextQuestion = () => {
     if (!activePassage) return;
-    if (quizIndex + 1 < activePassage.questions.length) {
+    if (quizIndex + 1 < activeQuestions.length) {
       setQuizIndex((i) => i + 1);
       setSelectedOption(null);
     } else {
@@ -210,6 +223,10 @@ export default function App() {
         ...prev,
         xp: prev.completed[activePassage.id] ? prev.xp : prev.xp + 50,
         completed: { ...prev.completed, [activePassage.id]: true },
+        quizScores: {
+          ...(prev.quizScores || {}),
+          [activePassage.id]: { score: quizScore, total: activeQuestions.length },
+        },
       }));
       setQuizFinished(true);
     }
@@ -978,41 +995,55 @@ export default function App() {
                     <div style={{ textAlign: 'center', padding: '1rem 0.5rem' }}>
                       <Trophy size={36} color="#f59e0b" style={{ marginBottom: '0.5rem' }} />
                       <h3 style={{ marginBottom: '0.35rem' }}>Quiz Complete!</h3>
-                      <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: '1rem' }}>
-                        You scored <strong>{quizScore} / {activePassage.questions.length}</strong> on this passage.
+                      <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: '0.75rem' }}>
+                        Final Score: <strong>{quizScore} / {activeQuestions.length}</strong> (
+                        {Math.round((quizScore / activeQuestions.length) * 100)}% accuracy)
                       </p>
+                      <div className="progress-track" style={{ marginBottom: '1rem' }}>
+                        <div
+                          className="progress-fill"
+                          style={{ width: `${Math.round((quizScore / activeQuestions.length) * 100)}%` }}
+                        />
+                      </div>
                       <button
                         type="button"
                         className="btn-primary"
                         style={{ width: '100%' }}
                         onClick={() => {
+                          setShuffledQuestions(shuffleList(activePassage.questions));
                           setQuizIndex(0);
                           setSelectedOption(null);
                           setQuizScore(0);
                           setQuizFinished(false);
                         }}
                       >
-                        Retake Quiz
+                        Retake Quiz (New Order)
                       </button>
                     </div>
                   ) : (
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.6rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
                         <span>
-                          Question {quizIndex + 1} of {activePassage.questions.length}
+                          Question {quizIndex + 1} of {activeQuestions.length}
                         </span>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          <Trophy size={14} color="#f59e0b" /> +25 XP
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <strong>Score: {quizScore}</strong> · <Trophy size={14} color="#f59e0b" /> +25 XP
                         </span>
+                      </div>
+                      <div className="progress-track" style={{ marginBottom: '0.9rem' }}>
+                        <div
+                          className="progress-fill"
+                          style={{ width: `${Math.round(((quizIndex + (selectedOption !== null ? 1 : 0)) / activeQuestions.length) * 100)}%` }}
+                        />
                       </div>
 
                       <h3 style={{ fontSize: '1.02rem', marginBottom: '0.9rem' }}>
-                        {activePassage.questions[quizIndex].question}
+                        {activeQuestions[quizIndex].question}
                       </h3>
 
-                      {activePassage.questions[quizIndex].options.map((opt, idx) => {
+                      {activeQuestions[quizIndex].options.map((opt, idx) => {
                         const isSelected = selectedOption === idx;
-                        const isCorrect = idx === activePassage.questions[quizIndex].correctIndex;
+                        const isCorrect = idx === activeQuestions[quizIndex].correctIndex;
                         let stateClass = '';
                         if (selectedOption !== null) {
                           if (isCorrect) stateClass = 'correct';
@@ -1038,20 +1069,20 @@ export default function App() {
                               fontWeight: 700,
                               marginBottom: '0.35rem',
                               color:
-                                selectedOption === activePassage.questions[quizIndex].correctIndex
+                                selectedOption === activeQuestions[quizIndex].correctIndex
                                   ? 'var(--success)'
                                   : 'var(--danger)',
                             }}
                           >
-                            {selectedOption === activePassage.questions[quizIndex].correctIndex
+                            {selectedOption === activeQuestions[quizIndex].correctIndex
                               ? 'Correct! (+25 XP)'
                               : 'Not quite — here is why:'}
                           </div>
                           <p style={{ marginBottom: '0.75rem' }}>
-                            {activePassage.questions[quizIndex].explanation}
+                            {activeQuestions[quizIndex].explanation}
                           </p>
                           <button type="button" className="btn-primary" style={{ width: '100%' }} onClick={handleNextQuestion}>
-                            {quizIndex + 1 < activePassage.questions.length ? 'Next Question' : 'Finish Quiz (+50 XP)'}
+                            {quizIndex + 1 < activeQuestions.length ? 'Next Question' : 'Finish Quiz (+50 XP)'}
                           </button>
                         </div>
                       )}
