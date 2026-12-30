@@ -55,6 +55,7 @@ export default function App() {
   const [quizScore, setQuizScore] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
   const [shuffledQuestions, setShuffledQuestions] = useState([]);
+  const [sessionAnswers, setSessionAnswers] = useState([]);
   const [quizMode, setQuizMode] = useState('mcq'); // 'mcq' | 'tf' | 'fill'
   const [tfAnswers, setTfAnswers] = useState({});
   const [fillInputs, setFillInputs] = useState({});
@@ -182,6 +183,7 @@ export default function App() {
     setSelectedOption(null);
     setQuizScore(0);
     setQuizFinished(false);
+    setSessionAnswers([]);
     setQuizMode('mcq');
     setTfAnswers({});
     setFillInputs({});
@@ -206,6 +208,14 @@ export default function App() {
     setSelectedOption(optionIdx);
     const currentQ = activeQuestions[quizIndex];
     const isCorrect = optionIdx === currentQ.correctIndex;
+    setSessionAnswers((prev) => [
+      ...prev,
+      {
+        question: currentQ.question,
+        selected: currentQ.options[optionIdx],
+        isCorrect,
+      },
+    ]);
     if (isCorrect) {
       setQuizScore((s) => s + 1);
       setProgress((prev) => ({
@@ -229,6 +239,19 @@ export default function App() {
           ...(prev.quizScores || {}),
           [activePassage.id]: { score: quizScore, total: activeQuestions.length },
         },
+        history: [
+          {
+            id: Date.now(),
+            passageId: activePassage.id,
+            title: activePassage.title,
+            category: activePassage.category,
+            score: quizScore,
+            total: activeQuestions.length,
+            answers: sessionAnswers,
+            completedAt: new Date().toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }),
+          },
+          ...(prev.history || []).slice(0, 9),
+        ],
       }));
       setQuizFinished(true);
     }
@@ -642,6 +665,51 @@ export default function App() {
                   )}
                 </div>
               </div>
+            </div>
+
+            <div className="dash-panel">
+              <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Learning History</h2>
+              {(progress.history || []).length === 0 ? (
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  Complete a reading passage quiz to record your score, selected answers, and
+                  learning decisions here.
+                </p>
+              ) : (
+                (progress.history || []).map((entry) => (
+                  <div
+                    key={entry.id}
+                    style={{
+                      padding: '0.9rem',
+                      borderRadius: 12,
+                      border: '1px solid var(--border)',
+                      background: 'var(--surface-muted)',
+                      marginBottom: '0.75rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                      <div>
+                        <strong>{entry.title}</strong>{' '}
+                        <span className="badge" style={{ marginLeft: 6 }}>{entry.category}</span>
+                      </div>
+                      <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                        Score: {entry.score}/{entry.total} · {entry.completedAt}
+                      </span>
+                    </div>
+                    {entry.answers && entry.answers.length > 0 && (
+                      <ul style={{ paddingLeft: '1.1rem', margin: 0, fontSize: '0.84rem' }}>
+                        {entry.answers.map((ans, idx) => (
+                          <li key={idx} style={{ marginBottom: '0.25rem' }}>
+                            <span style={{ color: ans.isCorrect ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>
+                              [{ans.isCorrect ? 'Correct' : 'Incorrect'}]
+                            </span>{' '}
+                            {ans.question} — <em>Selected: “{ans.selected}”</em>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))
+              )}
             </div>
           </>
         ) : !activePassage ? (
