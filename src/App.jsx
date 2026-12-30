@@ -789,6 +789,13 @@ export default function App() {
                   </button>
                   <button
                     type="button"
+                    className={`tab-btn ${activeTab === 'concepts' ? 'active' : ''}`}
+                    onClick={() => setActiveTab('concepts')}
+                  >
+                    Concepts
+                  </button>
+                  <button
+                    type="button"
                     className={`tab-btn ${activeTab === 'vocab' ? 'active' : ''}`}
                     onClick={() => setActiveTab('vocab')}
                   >
@@ -849,6 +856,25 @@ export default function App() {
                         </button>
                       </div>
                     )}
+                  </div>
+                )}
+
+                {activeTab === 'concepts' && (
+                  <div>
+                    <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', marginBottom: '0.85rem' }}>
+                      Core concepts, clear explanations, and real-world examples from this passage.
+                    </p>
+                    {(activePassage.concepts || []).map((c) => (
+                      <div key={c.title} className="vocab-card">
+                        <div style={{ fontWeight: 700, fontSize: '0.96rem', marginBottom: '0.35rem', color: 'var(--primary)' }}>
+                          {c.title}
+                        </div>
+                        <p style={{ fontSize: '0.88rem', marginBottom: '0.5rem' }}>{c.explanation}</p>
+                        <div style={{ fontSize: '0.82rem', padding: '0.55rem 0.7rem', borderRadius: 8, background: 'var(--surface)', border: '1px solid var(--border)' }}>
+                          <strong>Real-World Example:</strong> {c.realWorldExample}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
 

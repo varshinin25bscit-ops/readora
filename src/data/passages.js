@@ -41,6 +41,18 @@ export const PASSAGES = [
         example: 'Bioluminescence is one of evolution’s most versatile survival tools.'
       }
     ],
+    concepts: [
+      {
+        title: 'Cold Light Efficiency',
+        explanation: 'Bioluminescence converts chemical energy directly into light with minimal heat loss, unlike incandescent bulbs.',
+        realWorldExample: 'Fireflies and deep-sea anglerfish both use luciferin-luciferase reactions to glow without overheating.'
+      },
+      {
+        title: 'Counter-Illumination',
+        explanation: 'Emitting downward light that matches ambient light from above hides an animal’s silhouette from predators below.',
+        realWorldExample: 'The Hawaiian bobtail squid hosts glowing bacteria in a light organ to camouflage itself at night.'
+      }
+    ],
     questions: [
       {
         question: 'Why is bioluminescent light most often blue or green in marine organisms?',
@@ -114,6 +126,18 @@ export const PASSAGES = [
         pos: 'adjective',
         definition: 'Relating to the junctions (synapses) across which nerve impulses pass between neurons.',
         example: 'It strengthens synaptic connections far more effectively than cramming.'
+      }
+    ],
+    concepts: [
+      {
+        title: 'Reconstructive Memory',
+        explanation: 'Memories are not played back like video; the brain reassembles fragments each time you recall them.',
+        realWorldExample: 'Eyewitnesses often remember slightly different details of the same event after discussing it with others.'
+      },
+      {
+        title: 'Active Recall & Spaced Repetition',
+        explanation: 'Testing yourself at increasing intervals forces deeper neural reconstruction than passive rereading.',
+        realWorldExample: 'Using flashcards with spaced intervals (e.g., 1 day, 3 days, 7 days) dramatically improves exam retention.'
       }
     ],
     questions: [
@@ -190,6 +214,13 @@ export const PASSAGES = [
         example: 'Goods passed through a relay system of local traders.'
       }
     ],
+    concepts: [
+      {
+        title: 'Relay Trade Networks',
+        explanation: 'Goods and ideas traveled across continents through chains of regional merchants rather than single travelers.',
+        realWorldExample: 'Modern global supply chains work similarly, with specialized ports, carriers, and distributors handling each leg.'
+      }
+    ],
     questions: [
       {
         question: 'What was the Silk Road actually like?',
@@ -246,6 +277,13 @@ export const PASSAGES = [
         example: 'When multiple qubits are linked through entanglement, they act as a unified system.'
       }
     ],
+    concepts: [
+      {
+        title: 'Superposition',
+        explanation: 'A qubit can exist in a linear combination of 0 and 1 until a measurement collapses it.',
+        realWorldExample: 'Researchers use superposition to model complex molecular interactions for drug discovery.'
+      }
+    ],
     questions: [
       {
         question: 'How does a qubit differ from a classical bit?',
@@ -287,6 +325,13 @@ export const PASSAGES = [
         pos: 'adjective',
         definition: 'Taking words in their usual or most basic sense without metaphor or exaggeration.',
         example: 'Making the idea stick in memory far longer than a literal explanation.'
+      }
+    ],
+    concepts: [
+      {
+        title: 'Conceptual Metaphor',
+        explanation: 'Metaphors map concrete physical experiences onto abstract emotions or ideas.',
+        realWorldExample: 'Phrases like "time is money" or "a warm welcome" help us reason about abstract concepts.'
       }
     ],
     questions: [
