@@ -173,6 +173,11 @@ export default function App() {
   const activePassage = PASSAGES.find((p) => p.id === selectedId) || null;
   const completedCount = Object.keys(progress.completed).length;
 
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const dailyPassage = PASSAGES[new Date().getDate() % PASSAGES.length];
+  const dailyCompleted = Boolean(progress.completed[dailyPassage.id]);
+  const dailyHasNote = Boolean(progress.notes?.[dailyPassage.id]?.trim());
+
   const historyList = progress.history || [];
   const totalAnswered = historyList.reduce((acc, h) => acc + (h.total || 0), 0);
   const totalCorrect = historyList.reduce((acc, h) => acc + (h.score || 0), 0);
@@ -770,18 +775,35 @@ export default function App() {
           <>
             <section className="hero">
               <div>
-                <h1>Read Deeper. Remember Longer.</h1>
+                <span className="landing-eyebrow" style={{ marginBottom: '0.6rem' }}>
+                  <Flame size={14} /> Daily Reading Challenge · {todayKey}
+                </span>
+                <h1>{dailyPassage.title}</h1>
                 <p>
-                  Interactive reading comprehension with contextual vocabulary, active-recall
-                  quizzes, and personal study notes.
+                  {dailyPassage.summary}
                 </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '0.85rem', fontSize: '0.84rem', fontWeight: 600 }}>
+                  <span style={{ color: dailyCompleted ? 'var(--success)' : 'var(--text-muted)' }}>
+                    {dailyCompleted ? '✓' : '○'} Complete Passage &amp; Quiz (+75 XP)
+                  </span>
+                  <span style={{ color: dailyHasNote ? 'var(--success)' : 'var(--text-muted)' }}>
+                    {dailyHasNote ? '✓' : '○'} Write Key Takeaway Note
+                  </span>
+                </div>
               </div>
-              <div style={{ minWidth: 220 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: 600 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', minWidth: 220 }}>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => openPassage(dailyPassage.id)}
+                >
+                  {dailyCompleted ? 'Review Daily Challenge' : 'Start Daily Challenge'}
+                </button>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 600 }}>
                   <span>Library Mastery</span>
                   <span>{Math.round((completedCount / PASSAGES.length) * 100)}%</span>
                 </div>
-                <div className="progress-track">
+                <div className="progress-track" style={{ marginTop: 0 }}>
                   <div
                     className="progress-fill"
                     style={{ width: `${(completedCount / PASSAGES.length) * 100}%` }}
