@@ -178,6 +178,29 @@ export default function App() {
   const dailyCompleted = Boolean(progress.completed[dailyPassage.id]);
   const dailyHasNote = Boolean(progress.notes?.[dailyPassage.id]?.trim());
 
+  const recommendedPassages = useMemo(() => {
+    const targetLevel =
+      overallAccuracy >= 80
+        ? 'Advanced'
+        : user?.readingGoal || 'Intermediate';
+
+    return PASSAGES.map((p) => {
+      let score = 0;
+      let reason = 'Explore new topic';
+      if (!progress.completed[p.id]) score += 3;
+      if (p.level === targetLevel) {
+        score += 2;
+        reason = overallAccuracy >= 80 ? `Recommended for ${overallAccuracy}% accuracy` : `Matches ${targetLevel} level`;
+      } else if (progress.saved?.[p.id]) {
+        score += 1;
+        reason = 'From your Saved Cards';
+      }
+      return { ...p, recScore: score, recReason: reason };
+    })
+      .sort((a, b) => b.recScore - a.recScore)
+      .slice(0, 3);
+  }, [progress.completed, progress.saved, overallAccuracy, user?.readingGoal]);
+
   const historyList = progress.history || [];
   const totalAnswered = historyList.reduce((acc, h) => acc + (h.total || 0), 0);
   const totalCorrect = historyList.reduce((acc, h) => acc + (h.score || 0), 0);
@@ -723,6 +746,32 @@ export default function App() {
                     {overallAccuracy >= 80 ? 'Try Advanced Passages' : 'Review Concepts & Vocab'}
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <div className="dash-panel">
+              <h2 style={{ fontSize: '1.15rem', marginBottom: '0.85rem' }}>Recommended for You</h2>
+              <div className="passage-grid">
+                {recommendedPassages.map((p) => (
+                  <div key={p.id} className="passage-card" style={{ padding: '1rem' }}>
+                    <div>
+                      <div className="card-meta">
+                        <span className="badge">{p.category}</span>
+                        <span style={{ color: 'var(--primary)', fontSize: '0.76rem' }}>{p.recReason}</span>
+                      </div>
+                      <h3 style={{ fontSize: '1.05rem', margin: '0.45rem 0 0.3rem' }}>{p.title}</h3>
+                      <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>{p.summary}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      style={{ marginTop: '0.5rem' }}
+                      onClick={() => openPassage(p.id)}
+                    >
+                      {progress.completed[p.id] ? 'Review' : 'Start Reading'}
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
 
