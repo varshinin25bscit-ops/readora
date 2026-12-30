@@ -44,6 +44,7 @@ export default function App() {
   const [view, setView] = useState('landing');
   const [selectedId, setSelectedId] = useState(null);
   const [category, setCategory] = useState('All');
+  const [topicFilter, setTopicFilter] = useState('All');
   const [levelFilter, setLevelFilter] = useState('All');
   const [savedOnly, setSavedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -138,21 +139,36 @@ export default function App() {
   };
 
   const categories = ['All', ...new Set(PASSAGES.map((p) => p.category))];
+  const topics = ['All', ...new Set(PASSAGES.map((p) => p.topic))];
   const levels = ['All', 'Beginner', 'Intermediate', 'Advanced'];
+  const hasActiveFilters =
+    category !== 'All' || topicFilter !== 'All' || levelFilter !== 'All' || savedOnly || searchQuery.trim() !== '';
+
+  const clearFilters = () => {
+    setCategory('All');
+    setTopicFilter('All');
+    setLevelFilter('All');
+    setSavedOnly(false);
+    setSearchQuery('');
+  };
+
   const filteredPassages = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return PASSAGES.filter((p) => {
       const matchCat = category === 'All' || p.category === category;
+      const matchTopic = topicFilter === 'All' || p.topic === topicFilter;
       const matchLevel = levelFilter === 'All' || p.level === levelFilter;
       const matchSaved = !savedOnly || Boolean(progress.saved?.[p.id]);
       const matchQuery =
         !q ||
         p.title.toLowerCase().includes(q) ||
         p.topic.toLowerCase().includes(q) ||
-        p.summary.toLowerCase().includes(q);
-      return matchCat && matchLevel && matchSaved && matchQuery;
+        p.category.toLowerCase().includes(q) ||
+        p.summary.toLowerCase().includes(q) ||
+        p.vocabulary.some((v) => v.word.toLowerCase().includes(q));
+      return matchCat && matchTopic && matchLevel && matchSaved && matchQuery;
     });
-  }, [category, levelFilter, savedOnly, searchQuery, progress.saved]);
+  }, [category, topicFilter, levelFilter, savedOnly, searchQuery, progress.saved]);
 
   const activePassage = PASSAGES.find((p) => p.id === selectedId) || null;
   const completedCount = Object.keys(progress.completed).length;
@@ -775,14 +791,34 @@ export default function App() {
             </section>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-              <input
-                type="search"
-                className="form-input"
-                style={{ maxWidth: 320 }}
-                placeholder="Search by title, topic, or keyword..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'center', flex: 1 }}>
+                <input
+                  type="search"
+                  className="form-input"
+                  style={{ maxWidth: 300 }}
+                  placeholder="Search title, topic, keyword, or vocab..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                <select
+                  className="form-input"
+                  style={{ maxWidth: 200 }}
+                  value={topicFilter}
+                  onChange={(e) => setTopicFilter(e.target.value)}
+                  aria-label="Filter by topic"
+                >
+                  {topics.map((t) => (
+                    <option key={t} value={t}>
+                      {t === 'All' ? 'All Topics' : t}
+                    </option>
+                  ))}
+                </select>
+                {hasActiveFilters && (
+                  <button type="button" className="btn-secondary" onClick={clearFilters}>
+                    Clear Filters
+                  </button>
+                )}
+              </div>
               <div className="filter-row" style={{ marginBottom: 0 }}>
                 {levels.map((lvl) => (
                   <button
