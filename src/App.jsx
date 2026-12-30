@@ -772,9 +772,35 @@ export default function App() {
                 </div>
 
                 <div className="reading-prose" style={{ fontSize: `${fontSize}px` }}>
+                  {activePassage.learningObjectives && (
+                    <div style={{ padding: '0.9rem 1.1rem', borderRadius: 12, background: 'var(--primary-soft)', marginBottom: '1.35rem', fontFamily: 'Inter, sans-serif', fontSize: '0.9rem' }}>
+                      <strong style={{ color: 'var(--primary)', display: 'block', marginBottom: '0.35rem' }}>
+                        Learning Objectives
+                      </strong>
+                      <ul style={{ paddingLeft: '1.2rem', margin: 0 }}>
+                        {activePassage.learningObjectives.map((obj, idx) => (
+                          <li key={idx} style={{ marginBottom: '0.2rem' }}>{obj}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
                   {activePassage.paragraphs.map((para, i) => (
                     <p key={i}>{renderParagraphWithVocab(para, activePassage.vocabulary)}</p>
                   ))}
+
+                  {activePassage.keyTakeaways && (
+                    <div style={{ padding: '1rem 1.15rem', borderRadius: 12, background: 'var(--surface-muted)', border: '1px solid var(--border)', marginTop: '1.5rem', fontFamily: 'Inter, sans-serif', fontSize: '0.92rem' }}>
+                      <strong style={{ display: 'block', marginBottom: '0.4rem' }}>
+                        Key Takeaways
+                      </strong>
+                      <ul style={{ paddingLeft: '1.2rem', margin: 0 }}>
+                        {activePassage.keyTakeaways.map((item, idx) => (
+                          <li key={idx} style={{ marginBottom: '0.25rem' }}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </article>
 

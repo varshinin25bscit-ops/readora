@@ -9,6 +9,14 @@ export const PASSAGES = [
     accent: '#0ea5e9',
     summary:
       'Explore how deep-sea organisms manufacture their own light in total darkness—and why bioluminescence is one of evolution’s most versatile survival tools.',
+    learningObjectives: [
+      'Explain the chemical reaction behind marine bioluminescence.',
+      'Compare hunting, camouflage, and defense strategies using light.'
+    ],
+    keyTakeaways: [
+      'Bioluminescence converts nearly 100% of its energy into cool blue or green light.',
+      'Deep-sea species use light as a lure, counter-illumination camouflage, or a predator-attracting alarm.'
+    ],
     paragraphs: [
       'Below two hundred meters, sunlight fades into a perpetual twilight, and by one thousand meters, the ocean becomes a realm of absolute darkness. Yet this abyssal world is far from lifeless. Roughly three-quarters of all marine creatures living in the open water column produce their own light through a chemical reaction known as bioluminescence.',
       'Unlike incandescent bulbs, which waste most of their energy as heat, bioluminescence is remarkably efficient. Inside specialized cells called photocytes, an enzyme called luciferase catalyzes the oxidation of a light-emitting compound known as luciferin. Nearly one hundred percent of the energy released emerges as cool, visible light—most often in shades of blue or green, which travel farthest through seawater.',
@@ -102,6 +110,14 @@ export const PASSAGES = [
     accent: '#8b5cf6',
     summary:
       'Why human memory works less like a video camera and more like a reconstructive storyteller—and how active recall strengthens neural pathways.',
+    learningObjectives: [
+      'Contrast reconstructive memory with passive playback metaphors.',
+      'Apply active recall and spaced repetition to improve retention.'
+    ],
+    keyTakeaways: [
+      'Recalling a memory actively reconstructs scattered brain fragments.',
+      'Spaced repetition strengthens synapses far more effectively than passive rereading.'
+    ],
     paragraphs: [
       'For centuries, people imagined memory as a kind of mental library or wax tablet where experiences are recorded intact and retrieved unchanged. Modern neuroscience has overturned that metaphor. Remembering is not a passive act of playback; it is an active, creative process of reconstruction.',
       'When you experience an event, different aspects—sights, sounds, emotions, and spatial context—are processed in distinct regions of the brain. Later, when you recall that event, the hippocampus coordinates these scattered fragments, weaving them back together into a coherent narrative. Because the brain fills in missing details using expectations and prior knowledge, memories subtly evolve each time they are retrieved.',
@@ -189,6 +205,14 @@ export const PASSAGES = [
     accent: '#f59e0b',
     summary:
       'Discover how the ancient Silk Road connected East and West not just through trade, but through ideas, technology, and culture.',
+    learningObjectives: [
+      'Describe the geographic and relay structure of the Silk Road.',
+      'Identify non-material ideas and technologies exchanged along the route.'
+    ],
+    keyTakeaways: [
+      'The Silk Road was a vast network of land and sea routes, not a single road.',
+      'Goods and innovations like papermaking traveled through regional relay traders.'
+    ],
     paragraphs: [
       'The Silk Road was never a single paved highway. Instead, it was a vast, shifting web of caravan trails, mountain passes, and maritime routes stretching from China to the Mediterranean Sea. For more than fifteen hundred years, merchants, scholars, and travelers carried goods across deserts and empires along these interconnected paths.',
       'While Chinese silk was the most famous commodity, it was far from the only one. Caravans transported spices, glassware, paper, horses, and precious metals. Equally important were the invisible cargoes: mathematical concepts, medical knowledge, architectural styles, and artistic traditions that blended as travelers met in bustling oasis cities like Samarkand and Kashgar.',
@@ -258,6 +282,14 @@ export const PASSAGES = [
     accent: '#06b6d4',
     summary:
       'Understand how qubits, superposition, and entanglement enable quantum computers to tackle problems classical machines cannot.',
+    learningObjectives: [
+      'Distinguish between classical bits and quantum qubits.',
+      'Identify real-world domains suited for quantum computing.'
+    ],
+    keyTakeaways: [
+      'Superposition lets qubits represent combinations of 0 and 1 simultaneously.',
+      'Quantum processors excel at molecular simulation and complex optimization.'
+    ],
     paragraphs: [
       'Classical computers process information using bits—tiny switches that exist strictly as either 0 or 1. Quantum computers, by contrast, use quantum bits, or qubits. Thanks to a principle called superposition, a qubit can represent a combination of both 0 and 1 simultaneously until it is measured.',
       'When multiple qubits are linked through entanglement, changing the state of one instantly influences its partner, no matter how far apart they are. This allows a quantum processor to explore vast numbers of possible solutions in parallel rather than checking them one by one.',
@@ -309,6 +341,14 @@ export const PASSAGES = [
     accent: '#ec4899',
     summary:
       'See how writers use metaphors to turn abstract emotions into vivid, unforgettable images.',
+    learningObjectives: [
+      'Differentiate between metaphors and similes.',
+      'Analyze how concrete imagery makes abstract ideas memorable.'
+    ],
+    keyTakeaways: [
+      'A metaphor directly states that one thing is another without "like" or "as".',
+      'Concrete imagery helps readers remember abstract concepts longer.'
+    ],
     paragraphs: [
       'A metaphor does more than decorate a sentence; it builds a bridge between the unfamiliar and the known. When a poet writes that "hope is the thing with feathers," an abstract feeling suddenly gains wings, weight, and warmth.',
       'Unlike a simile, which compares two things using "like" or "as," a metaphor states that one thing is another. That direct leap invites the reader’s imagination to fill in the shared qualities, making the idea stick in memory far longer than a literal explanation.'
@@ -359,6 +399,14 @@ export const PASSAGES = [
     accent: '#10b981',
     summary:
       'Learn why cities run several degrees warmer than nearby countryside—and how urban forests and reflective roofs cool them down.',
+    learningObjectives: [
+      'Explain how dark surfaces and loss of vegetation create urban heat islands.',
+      'Evaluate green infrastructure solutions that lower city temperatures.'
+    ],
+    keyTakeaways: [
+      'Asphalt and concrete absorb solar heat during the day and release it slowly at night.',
+      'Street trees, rooftop gardens, and reflective coatings measurably cool neighborhoods.'
+    ],
     paragraphs: [
       'On a sunny summer afternoon, a dense city center can be three to five degrees Celsius warmer than surrounding rural areas. Scientists call this phenomenon the urban heat island effect. Dark asphalt roads, concrete sidewalks, and brick buildings absorb solar radiation throughout the day and release it slowly after sunset.',
       'In contrast, rural landscapes are covered with vegetation and moist soil. Plants cool the air naturally through evapotranspiration, releasing water vapor that absorbs heat as it evaporates. When cities replace trees with pavement, they lose this built-in air conditioning.',
