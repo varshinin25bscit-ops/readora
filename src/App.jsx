@@ -44,6 +44,8 @@ export default function App() {
   const [view, setView] = useState('landing');
   const [selectedId, setSelectedId] = useState(null);
   const [category, setCategory] = useState('All');
+  const [levelFilter, setLevelFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [fontSize, setFontSize] = useState(18);
   const [activeTab, setActiveTab] = useState('quiz');
   const [activeVocabWord, setActiveVocabWord] = useState(null);
@@ -127,10 +129,20 @@ export default function App() {
   };
 
   const categories = ['All', ...new Set(PASSAGES.map((p) => p.category))];
-  const filteredPassages = useMemo(
-    () => (category === 'All' ? PASSAGES : PASSAGES.filter((p) => p.category === category)),
-    [category]
-  );
+  const levels = ['All', 'Beginner', 'Intermediate', 'Advanced'];
+  const filteredPassages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return PASSAGES.filter((p) => {
+      const matchCat = category === 'All' || p.category === category;
+      const matchLevel = levelFilter === 'All' || p.level === levelFilter;
+      const matchQuery =
+        !q ||
+        p.title.toLowerCase().includes(q) ||
+        p.topic.toLowerCase().includes(q) ||
+        p.summary.toLowerCase().includes(q);
+      return matchCat && matchLevel && matchQuery;
+    });
+  }, [category, levelFilter, searchQuery]);
 
   const activePassage = PASSAGES.find((p) => p.id === selectedId) || null;
   const completedCount = Object.keys(progress.completed).length;
@@ -625,6 +637,29 @@ export default function App() {
               </div>
             </section>
 
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
+              <input
+                type="search"
+                className="form-input"
+                style={{ maxWidth: 320 }}
+                placeholder="Search by title, topic, or keyword..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <div className="filter-row" style={{ marginBottom: 0 }}>
+                {levels.map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    className={`filter-chip ${levelFilter === lvl ? 'active' : ''}`}
+                    onClick={() => setLevelFilter(lvl)}
+                  >
+                    {lvl === 'All' ? 'All Levels' : lvl}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="filter-row">
               {categories.map((cat) => (
                 <button
@@ -645,7 +680,7 @@ export default function App() {
                   <article key={passage.id} className="passage-card">
                     <div>
                       <div className="card-meta">
-                        <span className="badge">{passage.category}</span>
+                        <span className="badge">{passage.category} · {passage.topic}</span>
                         <span style={{ color: 'var(--text-muted)' }}>
                           {passage.level} · {passage.readTime}
                         </span>

@@ -3,6 +3,7 @@ export const PASSAGES = [
     id: 'deep-sea-bioluminescence',
     title: 'The Living Light of the Abyss',
     category: 'Science',
+    topic: 'Marine Biology',
     level: 'Intermediate',
     readTime: '4 min read',
     accent: '#0ea5e9',
@@ -83,6 +84,7 @@ export const PASSAGES = [
     id: 'architecture-of-memory',
     title: 'The Architecture of Memory',
     category: 'Psychology',
+    topic: 'Cognitive Neuroscience',
     level: 'Advanced',
     readTime: '5 min read',
     accent: '#8b5cf6',
@@ -157,6 +159,7 @@ export const PASSAGES = [
     id: 'silk-road-networks',
     title: 'Threads Across Continents',
     category: 'History',
+    topic: 'Ancient Trade',
     level: 'Beginner',
     readTime: '3 min read',
     accent: '#f59e0b',
@@ -211,6 +214,93 @@ export const PASSAGES = [
         correctIndex: 2,
         explanation:
           'Most merchants did not travel the entire route; goods passed through a relay system of local traders.'
+      }
+    ]
+  },
+  {
+    id: 'quantum-computing-basics',
+    title: 'Beyond Zeros and Ones',
+    category: 'Technology',
+    topic: 'Quantum Computing',
+    level: 'Advanced',
+    readTime: '4 min read',
+    accent: '#06b6d4',
+    summary:
+      'Understand how qubits, superposition, and entanglement enable quantum computers to tackle problems classical machines cannot.',
+    paragraphs: [
+      'Classical computers process information using bits—tiny switches that exist strictly as either 0 or 1. Quantum computers, by contrast, use quantum bits, or qubits. Thanks to a principle called superposition, a qubit can represent a combination of both 0 and 1 simultaneously until it is measured.',
+      'When multiple qubits are linked through entanglement, changing the state of one instantly influences its partner, no matter how far apart they are. This allows a quantum processor to explore vast numbers of possible solutions in parallel rather than checking them one by one.',
+      'While quantum computers will not replace everyday laptops, they promise breakthroughs in simulating molecules for new medicines, optimizing global logistics, and advancing materials science.'
+    ],
+    vocabulary: [
+      {
+        word: 'superposition',
+        pos: 'noun',
+        definition: 'The ability of a quantum system to be in multiple states at the same time until measured.',
+        example: 'Thanks to superposition, a qubit can represent a combination of 0 and 1.'
+      },
+      {
+        word: 'entanglement',
+        pos: 'noun',
+        definition: 'A quantum phenomenon where particles become interconnected so the state of one affects the other.',
+        example: 'When multiple qubits are linked through entanglement, they act as a unified system.'
+      }
+    ],
+    questions: [
+      {
+        question: 'How does a qubit differ from a classical bit?',
+        options: [
+          'A qubit can exist in a superposition of 0 and 1 simultaneously.',
+          'A qubit is physically larger than a classical transistor.',
+          'A qubit only stores text data.',
+          'A qubit cannot be measured.'
+        ],
+        correctIndex: 0,
+        explanation:
+          'Superposition allows a qubit to represent a combination of 0 and 1 at the same time until measured.'
+      }
+    ]
+  },
+  {
+    id: 'power-of-metaphor',
+    title: 'The Quiet Power of Metaphor',
+    category: 'Literature',
+    topic: 'Figurative Language',
+    level: 'Beginner',
+    readTime: '3 min read',
+    accent: '#ec4899',
+    summary:
+      'See how writers use metaphors to turn abstract emotions into vivid, unforgettable images.',
+    paragraphs: [
+      'A metaphor does more than decorate a sentence; it builds a bridge between the unfamiliar and the known. When a poet writes that "hope is the thing with feathers," an abstract feeling suddenly gains wings, weight, and warmth.',
+      'Unlike a simile, which compares two things using "like" or "as," a metaphor states that one thing is another. That direct leap invites the reader’s imagination to fill in the shared qualities, making the idea stick in memory far longer than a literal explanation.'
+    ],
+    vocabulary: [
+      {
+        word: 'abstract',
+        pos: 'adjective',
+        definition: 'Existing in thought or as an idea rather than having a physical, concrete existence.',
+        example: 'An abstract feeling suddenly gains wings, weight, and warmth.'
+      },
+      {
+        word: 'literal',
+        pos: 'adjective',
+        definition: 'Taking words in their usual or most basic sense without metaphor or exaggeration.',
+        example: 'Making the idea stick in memory far longer than a literal explanation.'
+      }
+    ],
+    questions: [
+      {
+        question: 'How does a metaphor differ from a simile?',
+        options: [
+          'A metaphor states one thing is another without using "like" or "as".',
+          'A metaphor can only be used in poetry.',
+          'A simile is always longer than a metaphor.',
+          'A metaphor avoids imagery.'
+        ],
+        correctIndex: 0,
+        explanation:
+          'Unlike a simile (which uses "like" or "as"), a metaphor directly states that one thing is another.'
       }
     ]
   }
