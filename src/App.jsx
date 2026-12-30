@@ -157,6 +157,11 @@ export default function App() {
   const activePassage = PASSAGES.find((p) => p.id === selectedId) || null;
   const completedCount = Object.keys(progress.completed).length;
 
+  const historyList = progress.history || [];
+  const totalAnswered = historyList.reduce((acc, h) => acc + (h.total || 0), 0);
+  const totalCorrect = historyList.reduce((acc, h) => acc + (h.score || 0), 0);
+  const overallAccuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
   const shuffleList = (items) => {
     const copy = [...items];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -538,6 +543,13 @@ export default function App() {
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Bookmarked Passages</span>
               </div>
               <div className="dash-stat-card">
+                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Quiz Accuracy</span>
+                <div className="dash-stat-value">{overallAccuracy}%</div>
+                <span style={{ fontSize: '0.8rem', color: 'var(--primary)' }}>
+                  {totalCorrect}/{totalAnswered} Questions Correct
+                </span>
+              </div>
+              <div className="dash-stat-card">
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Study Notes</span>
                 <div className="dash-stat-value">
                   {Object.values(progress.notes || {}).filter((n) => n && n.trim().length > 0).length}
@@ -663,6 +675,32 @@ export default function App() {
                       </div>
                     ))
                   )}
+                </div>
+              </div>
+            </div>
+
+            <div className="dash-panel">
+              <h2 style={{ fontSize: '1.15rem', marginBottom: '0.85rem' }}>Performance Report</h2>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.85rem' }}>
+                <div style={{ padding: '0.85rem', borderRadius: 10, background: 'var(--surface-muted)' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Quizzes Completed</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>{historyList.length}</div>
+                </div>
+                <div style={{ padding: '0.85rem', borderRadius: 10, background: 'var(--surface-muted)' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Overall Accuracy</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--success)' }}>{overallAccuracy}%</div>
+                </div>
+                <div style={{ padding: '0.85rem', borderRadius: 10, background: 'var(--surface-muted)' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Library Completion</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 700 }}>
+                    {Math.round((completedCount / PASSAGES.length) * 100)}%
+                  </div>
+                </div>
+                <div style={{ padding: '0.85rem', borderRadius: 10, background: 'var(--surface-muted)' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Recommended Focus</div>
+                  <div style={{ fontSize: '0.95rem', fontWeight: 700, marginTop: '0.2rem' }}>
+                    {overallAccuracy >= 80 ? 'Try Advanced Passages' : 'Review Concepts & Vocab'}
+                  </div>
                 </div>
               </div>
             </div>
