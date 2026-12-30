@@ -45,6 +45,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null);
   const [category, setCategory] = useState('All');
   const [levelFilter, setLevelFilter] = useState('All');
+  const [savedOnly, setSavedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [fontSize, setFontSize] = useState(18);
   const [activeTab, setActiveTab] = useState('quiz');
@@ -142,14 +143,15 @@ export default function App() {
     return PASSAGES.filter((p) => {
       const matchCat = category === 'All' || p.category === category;
       const matchLevel = levelFilter === 'All' || p.level === levelFilter;
+      const matchSaved = !savedOnly || Boolean(progress.saved?.[p.id]);
       const matchQuery =
         !q ||
         p.title.toLowerCase().includes(q) ||
         p.topic.toLowerCase().includes(q) ||
         p.summary.toLowerCase().includes(q);
-      return matchCat && matchLevel && matchQuery;
+      return matchCat && matchLevel && matchSaved && matchQuery;
     });
-  }, [category, levelFilter, searchQuery]);
+  }, [category, levelFilter, savedOnly, searchQuery, progress.saved]);
 
   const activePassage = PASSAGES.find((p) => p.id === selectedId) || null;
   const completedCount = Object.keys(progress.completed).length;
@@ -700,6 +702,13 @@ export default function App() {
                   {cat}
                 </button>
               ))}
+              <button
+                type="button"
+                className={`filter-chip ${savedOnly ? 'active' : ''}`}
+                onClick={() => setSavedOnly((s) => !s)}
+              >
+                ★ Saved ({Object.keys(progress.saved || {}).length})
+              </button>
             </div>
 
             <section className="passage-grid">
@@ -766,6 +775,19 @@ export default function App() {
               </button>
 
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => toggleSavePassage(activePassage.id)}
+                  title={progress.saved?.[activePassage.id] ? 'Remove Bookmark' : 'Bookmark Card'}
+                >
+                  <Bookmark
+                    size={16}
+                    fill={progress.saved?.[activePassage.id] ? 'var(--primary)' : 'none'}
+                    color={progress.saved?.[activePassage.id] ? 'var(--primary)' : 'currentColor'}
+                  />
+                  {progress.saved?.[activePassage.id] ? 'Saved' : 'Save'}
+                </button>
                 <button type="button" className="btn-secondary" onClick={speakPassage} title="Listen to passage">
                   <Volume2 size={16} /> Listen
                 </button>
