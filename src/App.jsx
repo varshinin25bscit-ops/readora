@@ -51,6 +51,7 @@ export default function App() {
   const [fontSize, setFontSize] = useState(18);
   const [activeTab, setActiveTab] = useState('quiz');
   const [activeVocabWord, setActiveVocabWord] = useState(null);
+  const [noteSavedToast, setNoteSavedToast] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [quizScore, setQuizScore] = useState(0);
@@ -308,10 +309,19 @@ export default function App() {
 
   const handleNoteChange = (text) => {
     if (!activePassage) return;
+    setNoteSavedToast(false);
     setProgress((prev) => ({
       ...prev,
       notes: { ...prev.notes, [activePassage.id]: text },
     }));
+  };
+
+  const handleDeleteNote = (passageId) => {
+    setProgress((prev) => {
+      const nextNotes = { ...(prev.notes || {}) };
+      delete nextNotes[passageId];
+      return { ...prev, notes: nextNotes };
+    });
   };
 
   const speakPassage = () => {
@@ -773,6 +783,62 @@ export default function App() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            <div className="dash-panel">
+              <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>My Study Notes</h2>
+              {Object.entries(progress.notes || {}).filter(([, text]) => text && text.trim()).length === 0 ? (
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  No personal notes yet. Open any reading card and use the Notes tab to write and
+                  save your takeaways.
+                </p>
+              ) : (
+                Object.entries(progress.notes || {})
+                  .filter(([, text]) => text && text.trim())
+                  .map(([passageId, text]) => {
+                    const p = PASSAGES.find((item) => item.id === passageId);
+                    if (!p) return null;
+                    return (
+                      <div
+                        key={passageId}
+                        style={{
+                          padding: '0.9rem',
+                          borderRadius: 12,
+                          border: '1px solid var(--border)',
+                          background: 'var(--surface-muted)',
+                          marginBottom: '0.75rem',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          <strong>{p.title}</strong>
+                          <div style={{ display: 'flex', gap: '0.4rem' }}>
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              onClick={() => {
+                                openPassage(p.id);
+                                setActiveTab('notes');
+                              }}
+                            >
+                              Edit Note
+                            </button>
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              style={{ color: 'var(--danger)' }}
+                              onClick={() => handleDeleteNote(passageId)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                        <p style={{ fontSize: '0.88rem', whiteSpace: 'pre-wrap', color: 'var(--text-muted)' }}>
+                          {text}
+                        </p>
+                      </div>
+                    );
+                  })
+              )}
             </div>
 
             <div className="dash-panel">
@@ -1412,14 +1478,41 @@ export default function App() {
                 {activeTab === 'notes' && (
                   <div>
                     <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.65rem' }}>
-                      Summarize the main idea in your own words to boost retention:
+                      Write, edit, and save your personal takeaways for this card:
                     </p>
                     <textarea
                       className="notes-area"
                       placeholder="Write your key takeaways here..."
-                      value={progress.notes[activePassage.id] || ''}
+                      value={progress.notes?.[activePassage.id] || ''}
                       onChange={(e) => handleNoteChange(e.target.value)}
                     />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.65rem', gap: '0.5rem' }}>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => setNoteSavedToast(true)}
+                      >
+                        Save Note
+                      </button>
+                      {progress.notes?.[activePassage.id] && (
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          style={{ color: 'var(--danger)' }}
+                          onClick={() => {
+                            handleDeleteNote(activePassage.id);
+                            setNoteSavedToast(false);
+                          }}
+                        >
+                          Clear Note
+                        </button>
+                      )}
+                    </div>
+                    {noteSavedToast && (
+                      <p style={{ color: 'var(--success)', fontSize: '0.83rem', fontWeight: 600, marginTop: '0.5rem' }}>
+                        Note saved to your profile!
+                      </p>
+                    )}
                   </div>
                 )}
               </aside>
