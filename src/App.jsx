@@ -7,19 +7,37 @@ import {
   CheckCircle2,
   Flame,
   Headphones,
+  LogIn,
+  LogOut,
   Moon,
   NotebookPen,
   Sparkles,
   Sun,
   Trophy,
+  User,
   Volume2,
+  X,
 } from 'lucide-react';
 import { PASSAGES } from './data/passages';
+import {
+  getCurrentUser,
+  loginUser,
+  logoutUser,
+  registerUser,
+  updateProfile,
+} from './utils/auth';
 
 const STORAGE_KEY = 'readora_progress_v1';
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('readora_theme') || 'light');
+  const [user, setUser] = useState(() => getCurrentUser());
+  const [authModal, setAuthModal] = useState(null); // 'login' | 'register' | null
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [authForm, setAuthForm] = useState({ name: '', email: '', password: '', readingGoal: 'Intermediate' });
+  const [authError, setAuthError] = useState('');
+  const [profileForm, setProfileForm] = useState({ name: '', readingGoal: 'Intermediate', bio: '' });
+  const [profileSaved, setProfileSaved] = useState(false);
   const [view, setView] = useState('landing');
   const [selectedId, setSelectedId] = useState(null);
   const [category, setCategory] = useState('All');
@@ -41,9 +59,68 @@ export default function App() {
     localStorage.setItem('readora_theme', theme);
   }, [theme]);
 
+  const storageKey = user ? `${STORAGE_KEY}_${user.id}` : `${STORAGE_KEY}_guest`;
+
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-  }, [progress]);
+    try {
+      setProgress(JSON.parse(localStorage.getItem(storageKey)) || { xp: 0, completed: {}, notes: {} });
+    } catch {
+      setProgress({ xp: 0, completed: {}, notes: {} });
+    }
+  }, [storageKey]);
+
+  useEffect(() => {
+    localStorage.setItem(storageKey, JSON.stringify(progress));
+  }, [progress, storageKey]);
+
+  const openAuthModal = (mode) => {
+    setAuthError('');
+    setAuthForm({ name: '', email: '', password: '', readingGoal: 'Intermediate' });
+    setAuthModal(mode);
+  };
+
+  const handleAuthSubmit = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    try {
+      const authedUser =
+        authModal === 'register'
+          ? await registerUser(authForm)
+          : await loginUser({ email: authForm.email, password: authForm.password });
+      setUser(authedUser);
+      setAuthModal(null);
+      setView('library');
+    } catch (err) {
+      setAuthError(err.message || 'Authentication failed.');
+    }
+  };
+
+  const handleLogout = () => {
+    logoutUser();
+    setUser(null);
+    setProfileOpen(false);
+    setSelectedId(null);
+    setView('landing');
+  };
+
+  const openProfile = () => {
+    if (!user) return;
+    setProfileSaved(false);
+    setProfileForm({
+      name: user.name || '',
+      readingGoal: user.readingGoal || 'Intermediate',
+      bio: user.bio || '',
+    });
+    setProfileOpen(true);
+  };
+
+  const handleProfileSave = (e) => {
+    e.preventDefault();
+    if (!user) return;
+    const updated = updateProfile(user.id, profileForm);
+    setUser(updated);
+    setProfileSaved(true);
+  };
 
   const categories = ['All', ...new Set(PASSAGES.map((p) => p.category))];
   const filteredPassages = useMemo(
@@ -157,6 +234,20 @@ export default function App() {
               <Flame size={15} color="#f59e0b" />
               {completedCount}/{PASSAGES.length} Read
             </span>
+            {user ? (
+              <>
+                <button type="button" className="btn-secondary" onClick={openProfile} title="Manage Profile">
+                  <User size={16} /> {user.name.split(' ')[0]}
+                </button>
+                <button type="button" className="icon-btn" onClick={handleLogout} title="Log out" aria-label="Log out">
+                  <LogOut size={17} />
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn-primary" onClick={() => openAuthModal('login')}>
+                <LogIn size={16} /> Sign In
+              </button>
+            )}
             <button
               type="button"
               className="icon-btn"
@@ -564,6 +655,174 @@ export default function App() {
           </>
         )}
       </main>
+
+      {authModal && (
+        <div className="modal-backdrop" onClick={() => setAuthModal(null)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>{authModal === 'register' ? 'Create Readora Account' : 'Welcome Back'}</h2>
+              <button type="button" className="icon-btn" onClick={() => setAuthModal(null)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+
+            {authError && <div className="error-banner">{authError}</div>}
+
+            <form onSubmit={handleAuthSubmit}>
+              {authModal === 'register' && (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="auth-name">Full Name</label>
+                  <input
+                    id="auth-name"
+                    className="form-input"
+                    type="text"
+                    required
+                    placeholder="Alex Morgan"
+                    value={authForm.name}
+                    onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
+                  />
+                </div>
+              )}
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="auth-email">Email Address</label>
+                <input
+                  id="auth-email"
+                  className="form-input"
+                  type="email"
+                  required
+                  placeholder="you@example.com"
+                  value={authForm.email}
+                  onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="auth-password">Password</label>
+                <input
+                  id="auth-password"
+                  className="form-input"
+                  type="password"
+                  required
+                  minLength={6}
+                  placeholder="At least 6 characters"
+                  value={authForm.password}
+                  onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                />
+              </div>
+
+              {authModal === 'register' && (
+                <div className="form-group">
+                  <label className="form-label" htmlFor="auth-goal">Reading Level Goal</label>
+                  <select
+                    id="auth-goal"
+                    className="form-input"
+                    value={authForm.readingGoal}
+                    onChange={(e) => setAuthForm({ ...authForm, readingGoal: e.target.value })}
+                  >
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+              )}
+
+              <button type="submit" className="btn-primary" style={{ width: '100%', marginTop: '0.5rem' }}>
+                {authModal === 'register' ? 'Create Account' : 'Sign In'}
+              </button>
+            </form>
+
+            <p style={{ textAlign: 'center', fontSize: '0.86rem', color: 'var(--text-muted)', marginTop: '1rem' }}>
+              {authModal === 'register' ? 'Already have an account? ' : "Don't have an account? "}
+              <button
+                type="button"
+                style={{ color: 'var(--primary)', fontWeight: 700 }}
+                onClick={() => openAuthModal(authModal === 'register' ? 'login' : 'register')}
+              >
+                {authModal === 'register' ? 'Sign In' : 'Register'}
+              </button>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {profileOpen && user && (
+        <div className="modal-backdrop" onClick={() => setProfileOpen(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Your Profile</h2>
+              <button type="button" className="icon-btn" onClick={() => setProfileOpen(false)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.75rem', borderRadius: 10, background: 'var(--surface-muted)', marginBottom: '1rem', fontSize: '0.86rem', fontWeight: 600 }}>
+              <span>{progress.xp} XP Earned</span>
+              <span>{completedCount}/{PASSAGES.length} Passages Completed</span>
+            </div>
+
+            <form onSubmit={handleProfileSave}>
+              <div className="form-group">
+                <label className="form-label" htmlFor="prof-name">Display Name</label>
+                <input
+                  id="prof-name"
+                  className="form-input"
+                  type="text"
+                  required
+                  value={profileForm.name}
+                  onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="prof-email">Email</label>
+                <input id="prof-email" className="form-input" type="email" value={user.email} disabled />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="prof-goal">Reading Level Goal</label>
+                <select
+                  id="prof-goal"
+                  className="form-input"
+                  value={profileForm.readingGoal}
+                  onChange={(e) => setProfileForm({ ...profileForm, readingGoal: e.target.value })}
+                >
+                  <option value="Beginner">Beginner</option>
+                  <option value="Intermediate">Intermediate</option>
+                  <option value="Advanced">Advanced</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="prof-bio">Learning Bio</label>
+                <textarea
+                  id="prof-bio"
+                  className="form-input"
+                  rows={3}
+                  placeholder="What topics are you focusing on?"
+                  value={profileForm.bio}
+                  onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
+                />
+              </div>
+
+              {profileSaved && (
+                <p style={{ color: 'var(--success)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.65rem' }}>
+                  Profile updated successfully.
+                </p>
+              )}
+
+              <div style={{ display: 'flex', gap: '0.65rem' }}>
+                <button type="submit" className="btn-primary" style={{ flex: 1 }}>
+                  Save Changes
+                </button>
+                <button type="button" className="btn-secondary" onClick={handleLogout}>
+                  Log Out
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
