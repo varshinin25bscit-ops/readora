@@ -52,6 +52,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('quiz');
   const [activeVocabWord, setActiveVocabWord] = useState(null);
   const [noteSavedToast, setNoteSavedToast] = useState(false);
+  const [certificateOpen, setCertificateOpen] = useState(false);
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [quizScore, setQuizScore] = useState(0);
@@ -284,6 +285,8 @@ export default function App() {
       setProgress((prev) => ({
         ...prev,
         xp: prev.completed[activePassage.id] ? prev.xp : prev.xp + 50,
+        streak: prev.lastActiveDate === todayKey ? prev.streak || 1 : (prev.streak || 0) + 1,
+        lastActiveDate: todayKey,
         completed: { ...prev.completed, [activePassage.id]: true },
         quizScores: {
           ...(prev.quizScores || {}),
@@ -389,8 +392,11 @@ export default function App() {
               <Sparkles size={15} color="#4f46e5" />
               {progress.xp} XP
             </span>
-            <span className="stat-pill" title="Completed Passages">
+            <span className="stat-pill" title="Learning Streak">
               <Flame size={15} color="#f59e0b" />
+              {progress.streak || 0}d Streak
+            </span>
+            <span className="stat-pill" title="Completed Passages">
               {completedCount}/{PASSAGES.length} Read
             </span>
             {user ? (
@@ -673,26 +679,34 @@ export default function App() {
 
               <div>
                 <div className="dash-panel">
-                  <h2 style={{ fontSize: '1.15rem', marginBottom: '1rem' }}>Recent Achievements</h2>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                    <h2 style={{ fontSize: '1.15rem' }}>Badges, Milestones &amp; Rewards</h2>
+                    <span className="badge">{progress.streak || 0} Day Streak</span>
+                  </div>
                   {[
                     {
                       title: 'First Steps',
-                      desc: 'Earn your first 25 XP',
+                      desc: 'Earn your first 25 XP · Reward: +25 XP',
                       unlocked: progress.xp >= 25,
                     },
                     {
                       title: 'Deep Reader',
-                      desc: 'Complete at least 1 passage',
+                      desc: 'Complete at least 1 passage · Reward: Bronze Badge',
                       unlocked: completedCount >= 1,
                     },
                     {
                       title: 'Note Taker',
-                      desc: 'Write a personal study note',
+                      desc: 'Write a personal study note · Reward: Scholar Badge',
                       unlocked: Object.values(progress.notes || {}).some((n) => n && n.trim().length > 0),
                     },
                     {
+                      title: 'Accuracy Star',
+                      desc: 'Achieve 80%+ overall quiz accuracy · Reward: Gold Badge',
+                      unlocked: overallAccuracy >= 80 && totalAnswered > 0,
+                    },
+                    {
                       title: 'Library Master',
-                      desc: 'Complete all passages in Readora',
+                      desc: 'Complete all passages · Reward: Completion Certificate',
                       unlocked: completedCount === PASSAGES.length,
                     },
                   ].map((ach) => (
@@ -704,6 +718,14 @@ export default function App() {
                       </div>
                     </div>
                   ))}
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    style={{ width: '100%', marginTop: '0.5rem' }}
+                    onClick={() => setCertificateOpen(true)}
+                  >
+                    <Award size={16} /> View Completion Certificate
+                  </button>
                 </div>
 
                 <div className="dash-panel">
@@ -1685,6 +1707,35 @@ export default function App() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {certificateOpen && (
+        <div className="modal-backdrop" onClick={() => setCertificateOpen(false)}>
+          <div className="modal-card" style={{ maxWidth: 540, textAlign: 'center', border: '2px solid var(--primary)' }} onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <span className="badge">Readora Official Certificate</span>
+              <button type="button" className="icon-btn" onClick={() => setCertificateOpen(false)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <Award size={44} color="#f59e0b" style={{ marginBottom: '0.5rem' }} />
+            <h2 style={{ fontSize: '1.5rem', marginBottom: '0.4rem' }}>Certificate of Reading Mastery</h2>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1rem' }}>
+              Awarded to
+            </p>
+            <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--primary)', marginBottom: '0.75rem' }}>
+              {user ? user.name : 'Readora Learner'}
+            </div>
+            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
+              For completing <strong>{completedCount}/{PASSAGES.length}</strong> reading comprehension
+              passages with <strong>{progress.xp} XP</strong> and{' '}
+              <strong>{overallAccuracy}%</strong> quiz accuracy.
+            </p>
+            <button type="button" className="btn-primary" onClick={() => window.print()}>
+              Print / Save Certificate
+            </button>
           </div>
         </div>
       )}
