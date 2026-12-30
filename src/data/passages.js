@@ -27,25 +27,37 @@ export const PASSAGES = [
       {
         word: 'perpetual',
         pos: 'adjective',
+        pronunciation: '/pərˈpetʃ.u.əl/',
         definition: 'Never ending or changing; occurring repeatedly without interruption.',
+        synonyms: ['continuous', 'eternal', 'ceaseless'],
+        antonyms: ['temporary', 'fleeting'],
         example: 'Below two hundred meters, sunlight fades into a perpetual twilight.'
       },
       {
         word: 'catalyzes',
         pos: 'verb',
+        pronunciation: '/ˈkæt.əl.aɪz.ɪz/',
         definition: 'Causes or accelerates a chemical reaction without being consumed by it.',
+        synonyms: ['accelerates', 'triggers', 'sparks'],
+        antonyms: ['inhibits', 'halts'],
         example: 'An enzyme called luciferase catalyzes the oxidation of luciferin.'
       },
       {
         word: 'silhouette',
         pos: 'noun',
+        pronunciation: '/ˌsɪl.uˈet/',
         definition: 'The dark shape and outline of someone or something visible against a lighter background.',
+        synonyms: ['outline', 'contour', 'shadow'],
+        antonyms: ['highlight', 'illumination'],
         example: 'They emit a soft downward glow, erasing their silhouette from predators.'
       },
       {
         word: 'versatile',
         pos: 'adjective',
+        pronunciation: '/ˈvɜːr.sə.təl/',
         definition: 'Able to adapt or be adapted to many different functions or activities.',
+        synonyms: ['adaptable', 'flexible', 'multipurpose'],
+        antonyms: ['rigid', 'inflexible'],
         example: 'Bioluminescence is one of evolution’s most versatile survival tools.'
       }
     ],
@@ -152,19 +164,28 @@ export const PASSAGES = [
       {
         word: 'coherent',
         pos: 'adjective',
+        pronunciation: '/koʊˈhɪr.ənt/',
         definition: 'Logical, consistent, and forming a unified whole.',
+        synonyms: ['logical', 'unified', 'clear'],
+        antonyms: ['chaotic', 'fragmented'],
         example: 'The hippocampus weaves scattered fragments into a coherent narrative.'
       },
       {
         word: 'subtly',
         pos: 'adverb',
+        pronunciation: '/ˈsʌt.əl.i/',
         definition: 'In a delicate, understated, or not immediately obvious way.',
+        synonyms: ['delicately', 'faintly', 'gradually'],
+        antonyms: ['obviously', 'blatantly'],
         example: 'Memories subtly evolve each time they are retrieved.'
       },
       {
         word: 'synaptic',
         pos: 'adjective',
+        pronunciation: '/sɪˈnæp.tɪk/',
         definition: 'Relating to the junctions (synapses) across which nerve impulses pass between neurons.',
+        synonyms: ['neural', 'interneuronal'],
+        antonyms: ['non-neural'],
         example: 'It strengthens synaptic connections far more effectively than cramming.'
       }
     ],

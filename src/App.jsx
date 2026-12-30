@@ -1290,13 +1290,46 @@ export default function App() {
                               : undefined,
                         }}
                       >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-                          <strong>{item.word}</strong>
-                          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                            {item.pos}
-                          </span>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
+                          <div>
+                            <strong>{item.word}</strong>{' '}
+                            {item.pronunciation && (
+                              <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginLeft: 4 }}>
+                                {item.pronunciation}
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                              {item.pos}
+                            </span>
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              style={{ width: 28, height: 28 }}
+                              title={`Pronounce ${item.word}`}
+                              onClick={() => {
+                                if ('speechSynthesis' in window) {
+                                  window.speechSynthesis.cancel();
+                                  window.speechSynthesis.speak(new SpeechSynthesisUtterance(item.word));
+                                }
+                              }}
+                            >
+                              <Volume2 size={14} />
+                            </button>
+                          </div>
                         </div>
-                        <p style={{ fontSize: '0.88rem', marginBottom: '0.35rem' }}>{item.definition}</p>
+                        <p style={{ fontSize: '0.88rem', marginBottom: '0.4rem' }}>{item.definition}</p>
+                        {item.synonyms && item.synonyms.length > 0 && (
+                          <p style={{ fontSize: '0.8rem', marginBottom: '0.2rem' }}>
+                            <strong>Synonyms:</strong> {item.synonyms.join(', ')}
+                          </p>
+                        )}
+                        {item.antonyms && item.antonyms.length > 0 && (
+                          <p style={{ fontSize: '0.8rem', marginBottom: '0.35rem' }}>
+                            <strong>Antonyms:</strong> {item.antonyms.join(', ')}
+                          </p>
+                        )}
                         <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
                           “{item.example}”
                         </p>
