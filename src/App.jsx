@@ -31,6 +31,7 @@ import {
   registerUser,
   updateProfile,
 } from './utils/auth';
+import { dbGet, dbPut } from './utils/db';
 
 const STORAGE_KEY = 'readora_progress_v1';
 const PASSAGES_STORAGE_KEY = 'readora_passages_v1';
@@ -116,12 +117,32 @@ export default function App() {
   }, [storageKey]);
 
   useEffect(() => {
+    let active = true;
+    dbGet('progress', storageKey).then((record) => {
+      if (active && record?.data) {
+        setProgress(record.data);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [storageKey]);
+
+  useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(progress));
+    dbPut('progress', { id: storageKey, data: progress });
   }, [progress, storageKey]);
 
   useEffect(() => {
     localStorage.setItem(PASSAGES_STORAGE_KEY, JSON.stringify(passages));
+    dbPut('passages', { id: 'library', items: passages });
   }, [passages]);
+
+  useEffect(() => {
+    if (user) {
+      dbPut('profiles', user);
+    }
+  }, [user]);
 
   const resetAdminForm = () => {
     setEditingPassageId(null);
