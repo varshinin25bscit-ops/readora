@@ -61,6 +61,18 @@ export const PASSAGES = [
         realWorldExample: 'The Hawaiian bobtail squid hosts glowing bacteria in a light organ to camouflage itself at night.'
       }
     ],
+    trueFalse: [
+      {
+        statement: 'Roughly three-quarters of open-water marine creatures produce their own light.',
+        answer: true,
+        explanation: 'The passage states that roughly three-quarters of marine creatures in the open water column are bioluminescent.'
+      },
+      {
+        statement: 'Bioluminescence wastes most of its energy as heat, just like incandescent bulbs.',
+        answer: false,
+        explanation: 'Unlike incandescent bulbs, bioluminescence converts nearly 100% of its energy into cool visible light.'
+      }
+    ],
     questions: [
       {
         question: 'Why is bioluminescent light most often blue or green in marine organisms?',
@@ -156,6 +168,18 @@ export const PASSAGES = [
         realWorldExample: 'Using flashcards with spaced intervals (e.g., 1 day, 3 days, 7 days) dramatically improves exam retention.'
       }
     ],
+    trueFalse: [
+      {
+        statement: 'Memories are played back unchanged like a video recording.',
+        answer: false,
+        explanation: 'Remembering is an active, creative process of reconstruction.'
+      },
+      {
+        statement: 'Active recall strengthens neural pathways more than passive rereading.',
+        answer: true,
+        explanation: 'Forcing yourself to retrieve an idea signals to the brain that it is worth reinforcing.'
+      }
+    ],
     questions: [
       {
         question: 'According to modern neuroscience, how does human memory actually work?',
@@ -245,6 +269,18 @@ export const PASSAGES = [
         realWorldExample: 'Modern global supply chains work similarly, with specialized ports, carriers, and distributors handling each leg.'
       }
     ],
+    trueFalse: [
+      {
+        statement: 'The Silk Road was a single paved highway built by one empire.',
+        answer: false,
+        explanation: 'It was a vast, shifting web of caravan trails, mountain passes, and maritime routes.'
+      },
+      {
+        statement: 'Papermaking and the magnetic compass spread along the Silk Road.',
+        answer: true,
+        explanation: 'Technologies such as papermaking and the magnetic compass reached Europe through this network.'
+      }
+    ],
     questions: [
       {
         question: 'What was the Silk Road actually like?',
@@ -316,6 +352,18 @@ export const PASSAGES = [
         realWorldExample: 'Researchers use superposition to model complex molecular interactions for drug discovery.'
       }
     ],
+    trueFalse: [
+      {
+        statement: 'A qubit can represent a combination of 0 and 1 simultaneously until measured.',
+        answer: true,
+        explanation: 'This is the principle of superposition.'
+      },
+      {
+        statement: 'Quantum computers are designed to replace everyday laptops for web browsing.',
+        answer: false,
+        explanation: 'They are specialized for problems like molecular simulation and optimization, not everyday computing.'
+      }
+    ],
     questions: [
       {
         question: 'How does a qubit differ from a classical bit?',
@@ -372,6 +420,18 @@ export const PASSAGES = [
         title: 'Conceptual Metaphor',
         explanation: 'Metaphors map concrete physical experiences onto abstract emotions or ideas.',
         realWorldExample: 'Phrases like "time is money" or "a warm welcome" help us reason about abstract concepts.'
+      }
+    ],
+    trueFalse: [
+      {
+        statement: 'A metaphor compares two things using the words "like" or "as".',
+        answer: false,
+        explanation: 'A simile uses "like" or "as"; a metaphor directly states that one thing is another.'
+      },
+      {
+        statement: 'Metaphors help readers remember abstract ideas longer than literal explanations.',
+        answer: true,
+        explanation: 'Concrete imagery invites the reader’s imagination to fill in shared qualities.'
       }
     ],
     questions: [
@@ -431,6 +491,18 @@ export const PASSAGES = [
         title: 'Thermal Mass & Albedo',
         explanation: 'Dark, dense materials (low albedo) absorb more sunlight and store heat longer than light-colored or vegetated surfaces.',
         realWorldExample: 'Cities like Los Angeles have coated miles of asphalt with light-gray reflective sealant, dropping street surface temperatures by over 5°C.'
+      }
+    ],
+    trueFalse: [
+      {
+        statement: 'Plants cool the air naturally through evapotranspiration.',
+        answer: true,
+        explanation: 'Plants release water vapor that absorbs heat as it evaporates.'
+      },
+      {
+        statement: 'Dark asphalt reflects more sunlight than green rooftops.',
+        answer: false,
+        explanation: 'Dark asphalt absorbs solar radiation and releases it slowly, heating the city.'
       }
     ],
     questions: [

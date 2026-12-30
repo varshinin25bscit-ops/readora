@@ -53,6 +53,8 @@ export default function App() {
   const [selectedOption, setSelectedOption] = useState(null);
   const [quizScore, setQuizScore] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
+  const [quizMode, setQuizMode] = useState('mcq'); // 'mcq' | 'tf'
+  const [tfAnswers, setTfAnswers] = useState({});
   const [progress, setProgress] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { xp: 0, completed: {}, notes: {} };
@@ -165,6 +167,8 @@ export default function App() {
     setSelectedOption(null);
     setQuizScore(0);
     setQuizFinished(false);
+    setQuizMode('mcq');
+    setTfAnswers({});
     setActiveTab('quiz');
     setActiveVocabWord(null);
   };
@@ -841,7 +845,74 @@ export default function App() {
                 </div>
 
                 {activeTab === 'quiz' && (
-                  quizFinished ? (
+                  <>
+                    <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '1rem' }}>
+                      <button
+                        type="button"
+                        className={`filter-chip ${quizMode === 'mcq' ? 'active' : ''}`}
+                        style={{ flex: 1, padding: '0.35rem 0.5rem', fontSize: '0.8rem' }}
+                        onClick={() => setQuizMode('mcq')}
+                      >
+                        Multiple Choice
+                      </button>
+                      <button
+                        type="button"
+                        className={`filter-chip ${quizMode === 'tf' ? 'active' : ''}`}
+                        style={{ flex: 1, padding: '0.35rem 0.5rem', fontSize: '0.8rem' }}
+                        onClick={() => setQuizMode('tf')}
+                      >
+                        True / False
+                      </button>
+                    </div>
+
+                    {quizMode === 'tf' ? (
+                      <div>
+                        {(activePassage.trueFalse || []).map((item, idx) => {
+                          const userAns = tfAnswers[idx];
+                          const answered = userAns !== undefined;
+                          const isCorrect = userAns === item.answer;
+                          return (
+                            <div key={idx} className="vocab-card" style={{ marginBottom: '0.85rem' }}>
+                              <p style={{ fontSize: '0.9rem', fontWeight: 600, marginBottom: '0.65rem' }}>
+                                {idx + 1}. {item.statement}
+                              </p>
+                              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                {[true, false].map((val) => {
+                                  let cls = 'quiz-option';
+                                  if (answered) {
+                                    if (val === item.answer) cls += ' correct';
+                                    else if (val === userAns) cls += ' wrong';
+                                  }
+                                  return (
+                                    <button
+                                      key={String(val)}
+                                      type="button"
+                                      disabled={answered}
+                                      className={cls}
+                                      style={{ flex: 1, textAlign: 'center', marginBottom: 0, padding: '0.5rem' }}
+                                      onClick={() => {
+                                        setTfAnswers((prev) => ({ ...prev, [idx]: val }));
+                                        if (val === item.answer) {
+                                          setProgress((prev) => ({ ...prev, xp: prev.xp + 15 }));
+                                        }
+                                      }}
+                                    >
+                                      {val ? 'True' : 'False'}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              {answered && (
+                                <p style={{ fontSize: '0.82rem', marginTop: '0.55rem', color: isCorrect ? 'var(--success)' : 'var(--danger)', fontWeight: 600 }}>
+                                  {isCorrect ? 'Correct! (+15 XP) — ' : 'Incorrect — '}
+                                  <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{item.explanation}</span>
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : quizFinished ? (
                     <div style={{ textAlign: 'center', padding: '1rem 0.5rem' }}>
                       <Trophy size={36} color="#f59e0b" style={{ marginBottom: '0.5rem' }} />
                       <h3 style={{ marginBottom: '0.35rem' }}>Quiz Complete!</h3>
@@ -923,7 +994,8 @@ export default function App() {
                         </div>
                       )}
                     </div>
-                  )
+                  )}
+                </>
                 )}
 
                 {activeTab === 'concepts' && (
