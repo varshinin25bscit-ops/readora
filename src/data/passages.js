@@ -1,0 +1,217 @@
+export const PASSAGES = [
+  {
+    id: 'deep-sea-bioluminescence',
+    title: 'The Living Light of the Abyss',
+    category: 'Science',
+    level: 'Intermediate',
+    readTime: '4 min read',
+    accent: '#0ea5e9',
+    summary:
+      'Explore how deep-sea organisms manufacture their own light in total darkness—and why bioluminescence is one of evolution’s most versatile survival tools.',
+    paragraphs: [
+      'Below two hundred meters, sunlight fades into a perpetual twilight, and by one thousand meters, the ocean becomes a realm of absolute darkness. Yet this abyssal world is far from lifeless. Roughly three-quarters of all marine creatures living in the open water column produce their own light through a chemical reaction known as bioluminescence.',
+      'Unlike incandescent bulbs, which waste most of their energy as heat, bioluminescence is remarkably efficient. Inside specialized cells called photocytes, an enzyme called luciferase catalyzes the oxidation of a light-emitting compound known as luciferin. Nearly one hundred percent of the energy released emerges as cool, visible light—most often in shades of blue or green, which travel farthest through seawater.',
+      'Marine organisms deploy this living light for surprisingly diverse purposes. Some, like the anglerfish, dangle a glowing lure to attract unsuspecting prey. Others, such as the bobtail squid, use a technique called counter-illumination: they emit a soft downward glow that matches the faint sunlight above, erasing their silhouette from predators looking upward.',
+      'Still other species use light as a burglar alarm. When threatened, certain deep-sea jellyfish release a burst of sparkling flashes designed not to frighten the attacker directly, but to attract larger predators that might eat the attacker instead. In the pitch-black ocean, light is simultaneously a language, a weapon, and a shield.'
+    ],
+    vocabulary: [
+      {
+        word: 'perpetual',
+        pos: 'adjective',
+        definition: 'Never ending or changing; occurring repeatedly without interruption.',
+        example: 'Below two hundred meters, sunlight fades into a perpetual twilight.'
+      },
+      {
+        word: 'catalyzes',
+        pos: 'verb',
+        definition: 'Causes or accelerates a chemical reaction without being consumed by it.',
+        example: 'An enzyme called luciferase catalyzes the oxidation of luciferin.'
+      },
+      {
+        word: 'silhouette',
+        pos: 'noun',
+        definition: 'The dark shape and outline of someone or something visible against a lighter background.',
+        example: 'They emit a soft downward glow, erasing their silhouette from predators.'
+      },
+      {
+        word: 'versatile',
+        pos: 'adjective',
+        definition: 'Able to adapt or be adapted to many different functions or activities.',
+        example: 'Bioluminescence is one of evolution’s most versatile survival tools.'
+      }
+    ],
+    questions: [
+      {
+        question: 'Why is bioluminescent light most often blue or green in marine organisms?',
+        options: [
+          'Blue and green wavelengths travel farthest through seawater.',
+          'Luciferin can only produce blue and green pigments.',
+          'Predators are unable to see red or yellow light.',
+          'Blue light generates more heat than other colors.'
+        ],
+        correctIndex: 0,
+        explanation:
+          'The passage notes that blue and green light travel farthest through seawater, making them ideal for communication and hunting in the deep ocean.'
+      },
+      {
+        question: 'How does "counter-illumination" help the bobtail squid survive?',
+        options: [
+          'It blinds approaching predators with a sudden bright flash.',
+          'It lures smaller fish directly into the squid’s tentacles.',
+          'It matches faint sunlight from above to hide the squid’s silhouette.',
+          'It warms the surrounding water to deter cold-water predators.'
+        ],
+        correctIndex: 2,
+        explanation:
+          'Counter-illumination emits a downward glow that matches the faint sunlight above, erasing the squid’s silhouette from predators looking up.'
+      },
+      {
+        question: 'What is the "burglar alarm" strategy used by certain deep-sea jellyfish?',
+        options: [
+          'Releasing ink to block the predator’s vision.',
+          'Flashing light to attract larger predators that may eat the attacker.',
+          'Turning completely transparent when touched.',
+          'Emitting ultrasonic clicks to warn nearby jellyfish.'
+        ],
+        correctIndex: 1,
+        explanation:
+          'The jellyfish release sparkling flashes to attract larger predators that might eat their attacker.'
+      }
+    ]
+  },
+  {
+    id: 'architecture-of-memory',
+    title: 'The Architecture of Memory',
+    category: 'Psychology',
+    level: 'Advanced',
+    readTime: '5 min read',
+    accent: '#8b5cf6',
+    summary:
+      'Why human memory works less like a video camera and more like a reconstructive storyteller—and how active recall strengthens neural pathways.',
+    paragraphs: [
+      'For centuries, people imagined memory as a kind of mental library or wax tablet where experiences are recorded intact and retrieved unchanged. Modern neuroscience has overturned that metaphor. Remembering is not a passive act of playback; it is an active, creative process of reconstruction.',
+      'When you experience an event, different aspects—sights, sounds, emotions, and spatial context—are processed in distinct regions of the brain. Later, when you recall that event, the hippocampus coordinates these scattered fragments, weaving them back together into a coherent narrative. Because the brain fills in missing details using expectations and prior knowledge, memories subtly evolve each time they are retrieved.',
+      'This reconstructive nature also explains why passive rereading is a surprisingly weak study strategy. When you simply read a passage twice, your brain recognizes the words and mistakes familiarity for mastery. By contrast, active recall—forcing yourself to retrieve an idea from scratch—signals to the brain that the information is worth reinforcing.',
+      'Spaced repetition amplifies this effect. Reviewing a concept just as it begins to fade forces the neural network to work harder to reconstruct the memory, which strengthens synaptic connections far more effectively than cramming in a single sitting.'
+    ],
+    vocabulary: [
+      {
+        word: 'coherent',
+        pos: 'adjective',
+        definition: 'Logical, consistent, and forming a unified whole.',
+        example: 'The hippocampus weaves scattered fragments into a coherent narrative.'
+      },
+      {
+        word: 'subtly',
+        pos: 'adverb',
+        definition: 'In a delicate, understated, or not immediately obvious way.',
+        example: 'Memories subtly evolve each time they are retrieved.'
+      },
+      {
+        word: 'synaptic',
+        pos: 'adjective',
+        definition: 'Relating to the junctions (synapses) across which nerve impulses pass between neurons.',
+        example: 'It strengthens synaptic connections far more effectively than cramming.'
+      }
+    ],
+    questions: [
+      {
+        question: 'According to modern neuroscience, how does human memory actually work?',
+        options: [
+          'Like a video camera that records every detail permanently.',
+          'As an active process of reconstructing scattered fragments.',
+          'By storing complete memories inside a single neuron.',
+          'Through passive playback of unchanged mental recordings.'
+        ],
+        correctIndex: 1,
+        explanation:
+          'The passage explains that remembering is an active, creative process of reconstruction coordinated by the hippocampus.'
+      },
+      {
+        question: 'Why is passive rereading often ineffective for long-term learning?',
+        options: [
+          'It causes the hippocampus to shut down during study.',
+          'It makes the brain mistake familiarity for true mastery.',
+          'It erases older memories to make room for new ones.',
+          'It only works for visual learners.'
+        ],
+        correctIndex: 1,
+        explanation:
+          'Passive rereading creates a sense of familiarity that the brain mistakes for mastery, without forcing active retrieval.'
+      },
+      {
+        question: 'Why does spaced repetition strengthen memory more than cramming?',
+        options: [
+          'Reviewing just as a memory fades forces harder reconstruction, strengthening synapses.',
+          'Cramming prevents the brain from entering deep sleep.',
+          'Spaced repetition requires less total time than reading once.',
+          'It stores information in short-term memory permanently.'
+        ],
+        correctIndex: 0,
+        explanation:
+          'Reviewing a concept as it begins to fade makes the neural network work harder to reconstruct it, strengthening synaptic connections.'
+      }
+    ]
+  },
+  {
+    id: 'silk-road-networks',
+    title: 'Threads Across Continents',
+    category: 'History',
+    level: 'Beginner',
+    readTime: '3 min read',
+    accent: '#f59e0b',
+    summary:
+      'Discover how the ancient Silk Road connected East and West not just through trade, but through ideas, technology, and culture.',
+    paragraphs: [
+      'The Silk Road was never a single paved highway. Instead, it was a vast, shifting web of caravan trails, mountain passes, and maritime routes stretching from China to the Mediterranean Sea. For more than fifteen hundred years, merchants, scholars, and travelers carried goods across deserts and empires along these interconnected paths.',
+      'While Chinese silk was the most famous commodity, it was far from the only one. Caravans transported spices, glassware, paper, horses, and precious metals. Equally important were the invisible cargoes: mathematical concepts, medical knowledge, architectural styles, and artistic traditions that blended as travelers met in bustling oasis cities like Samarkand and Kashgar.',
+      'Most merchants did not travel the entire route themselves. Instead, goods passed through a relay system of local traders, each specializing in a particular stretch of terrain. Through this network of exchange, technologies such as papermaking and the magnetic compass eventually reached Europe, reshaping global history.'
+    ],
+    vocabulary: [
+      {
+        word: 'commodity',
+        pos: 'noun',
+        definition: 'A raw material or primary agricultural/manufactured product that can be bought and sold.',
+        example: 'While Chinese silk was the most famous commodity, it was far from the only one.'
+      },
+      {
+        word: 'oasis',
+        pos: 'noun',
+        definition: 'A fertile spot in a desert where water is found.',
+        example: 'Travelers met in bustling oasis cities like Samarkand and Kashgar.'
+      },
+      {
+        word: 'relay',
+        pos: 'noun',
+        definition: 'A system in which something is passed from one person or group to the next.',
+        example: 'Goods passed through a relay system of local traders.'
+      }
+    ],
+    questions: [
+      {
+        question: 'What was the Silk Road actually like?',
+        options: [
+          'A single paved stone highway built by one empire.',
+          'A vast network of land and sea routes connecting East and West.',
+          'A secret underground tunnel system for silk merchants.',
+          'A short trade route limited to northern China.'
+        ],
+        correctIndex: 1,
+        explanation:
+          'The Silk Road was a vast, shifting web of caravan trails, mountain passes, and maritime routes.'
+      },
+      {
+        question: 'How did goods typically travel from China to the Mediterranean?',
+        options: [
+          'One merchant carried them the entire distance.',
+          'They were shipped exclusively by air.',
+          'They passed through a relay system of local traders.',
+          'They were traded only during winter months.'
+        ],
+        correctIndex: 2,
+        explanation:
+          'Most merchants did not travel the entire route; goods passed through a relay system of local traders.'
+      }
+    ]
+  }
+];
